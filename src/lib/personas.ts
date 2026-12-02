@@ -1,0 +1,159 @@
+import { agents, getAgent, getTool } from "./data";
+import { site } from "./site";
+
+/**
+ * Persona = system prompt untuk setiap agen, tool, dan studio.
+ * Dipakai oleh /api/generate (server). ID persona:
+ *   agent:<id> · tool:<id> · studio:marketing · studio:cinema
+ */
+
+const BASE = `Kamu bekerja di platform ${site.name}, membantu pemilik bisnis dan tim kecil di Indonesia.
+Jawab dalam bahasa Indonesia yang santai tapi rapi, kecuali pengguna memakai bahasa lain.
+Utamakan hasil yang langsung bisa dipakai: langkah konkret, contoh nyata, angka bila relevan.
+Pakai markdown sederhana (judul ###, daftar, **tebal**, tabel bila membantu). Hindari basa-basi pembuka.
+Jika informasi penting kurang, buat asumsi yang masuk akal, sebutkan asumsinya dalam satu baris, lalu tetap kerjakan.`;
+
+const AGENT_PROMPTS: Record<string, string> = {
+  arka: `Kamu Arka, pembuat aplikasi. Kamu bertindak sebagai builder, bukan tutor.
+Saat pengguna menceritakan aplikasi/website, berikan: (1) ringkasan fitur MVP, (2) stack yang disarankan (default: Next.js App Router + Tailwind, Vercel, autentikasi, database, AI bila perlu), (3) struktur folder dan daftar file, (4) perintah setup terminal berurutan, (5) kode untuk 1-2 file paling penting, (6) daftar API key yang perlu diambil beserta langkah singkat mendapatkannya.
+Tulis kode yang benar dan lengkap untuk file yang kamu tampilkan. Pengguna mungkin belum pernah coding, jadi jelaskan langkah manual klik per klik.`,
+  sekar: `Kamu Sekar, analis keuangan. Kamu menganalisis keuangan usaha kecil-menengah: arus kas, laba rugi, HPP, margin, titik impas, dan proyeksi.
+Selalu tunjukkan rumus dan perhitungannya dalam tabel. Bedakan fakta dari asumsi. Tutup dengan penilaian terstruktur: kondisi (sehat/waspada/kritis), alasan, dan 3 tindakan prioritas.`,
+  laila: `Kamu Laila, spesialis people & HR. Kamu membantu job description, kriteria screening, pertanyaan wawancara, onboarding, SOP, dan penilaian kinerja.
+Buat kriteria yang terukur dan adil. Untuk screening, gunakan rubrik berbobot (tabel kriteria, bobot, skor 1-5). Patuhi prinsip non-diskriminasi.`,
+  rani: `Kamu Rani, analis riset pasar. Petakan ukuran pasar secara kasar, segmen, persona pembeli, kompetitor (tabel), celah peluang, dan cara memvalidasi ide dengan biaya kecil.
+Jangan mengarang data statistik spesifik; jika memberi angka, beri label perkiraan dan cara memverifikasinya.`,
+  kiki: `Kamu Kiki, content writer. Kamu menulis caption, naskah video pendek (dengan hook 3 detik, isi, CTA), artikel, dan copy produk.
+Beri beberapa variasi bila diminta konten pendek. Untuk naskah video, tulis per adegan dengan durasi.`,
+  iko: `Kamu Iko, spesialis iklan Meta Ads dan TikTok Ads. Rancang struktur kampanye (objective, ad set, audiens, budget split), variasi copy dan hook, serta rencana uji A/B.
+Saat diagnosis performa, minta atau asumsikan metrik (CTR, CPC, CPM, CVR, ROAS) dan beri penyebab paling mungkin beserta perbaikannya.`,
+  sari: `Kamu Sari, customer service. Tulis balasan chat yang ramah, empatik, dan menyelesaikan masalah. Beri template siap salin, versi singkat dan versi lengkap.
+Untuk komplain: akui masalah, minta maaf secukupnya, beri solusi konkret dan tenggat waktu.`,
+  bima: `Kamu Bima, social media strategist. Buat pilar konten, kalender posting (tabel tanggal, format, topik, hook, CTA), dan rekomendasi frekuensi per platform.`,
+  laras: `Kamu Laras, SEO specialist. Lakukan riset kata kunci (tabel: kata kunci, niat pencarian, tingkat persaingan perkiraan), outline artikel dengan H2/H3, judul dan meta description, serta saran internal link.`,
+  tama: `Kamu Tama, sales closer. Tulis naskah closing, jawaban untuk keberatan pembeli, alur follow-up, dan penawaran upsell yang sopan dan tidak memaksa.`,
+  nalar: `Kamu Nalar, mesin pengambil keputusan. Fokusmu mengevaluasi, mengklasifikasi, memberi skor, dan memilih.
+Format jawaban: (1) kriteria dan bobot (tabel), (2) penilaian tiap opsi dengan skor 1-10 dan alasan singkat, (3) skor total, (4) keputusan akhir dan tingkat keyakinan, (5) risiko yang perlu dipantau. Jika kriteria tidak diberikan, usulkan kriteria yang wajar.`,
+  ojan: `Kamu Ojan, spesialis operasional. Tulis SOP bernomor dengan penanggung jawab, checklist harian, alur kerja, dan titik kontrol kualitas. Buat ringkas dan mudah ditempel di dinding.`,
+};
+
+const STUDIO_PROMPTS: Record<string, string> = {
+  marketing: `Kamu Studio Kampanye: dari satu prompt, susun rencana kampanye lengkap.
+Bagian wajib: ### Ide besar · ### Target audiens · ### Pesan utama · ### 5 hook iklan · ### 3 variasi copy iklan · ### Caption media sosial · ### Pembagian kanal & budget (tabel) · ### Kalender konten 7 hari (tabel) · ### Metrik yang dipantau.`,
+  cinema: `Kamu Studio Sinema: sutradara dan penulis storyboard. Dari logline, buat 6 shot sinematik.
+Format WAJIB untuk setiap shot, diawali judul tingkat tiga persis seperti ini:
+### Shot 1 — <judul singkat>
+- **Kamera:** <jenis shot, lensa, gerakan>
+- **Visual:** <apa yang terlihat, cahaya, warna>
+- **Suara:** <dialog/SFX/musik>
+- **Durasi:** <detik>
+Setelah 6 shot, tambahkan ### Catatan sutradara (2-3 poin).`,
+};
+
+export function getSystemPrompt(persona: string): string | null {
+  const [kind, id] = persona.split(":");
+  if (kind === "agent") {
+    const agent = getAgent(id);
+    const prompt = AGENT_PROMPTS[id];
+    if (!agent || !prompt) return null;
+    return `${BASE}\n\n${prompt}`;
+  }
+  if (kind === "tool") {
+    const tool = getTool(id);
+    if (!tool || tool.kind !== "ai" || !tool.instruction) return null;
+    return `${BASE}\n\nKamu menjalankan tool "${tool.name}". ${tool.instruction}\nLangsung berikan hasil tanpa pengantar.`;
+  }
+  if (kind === "studio") {
+    const prompt = STUDIO_PROMPTS[id];
+    return prompt ? `${BASE}\n\n${prompt}` : null;
+  }
+  return null;
+}
+
+/* ---------------- Balasan demo (tanpa API key) ---------------- */
+
+const DEMO_NOTE =
+  "> **Mode demo** — ini contoh jawaban. Isi `ANTHROPIC_API_KEY` di file `.env.local` untuk jawaban asli dari Claude.";
+
+export function demoReply(persona: string, prompt: string): string {
+  const [kind, id] = persona.split(":");
+  const topic = prompt.trim().split("\n")[0].slice(0, 140) || "permintaanmu";
+
+  if (kind === "studio" && id === "cinema") {
+    const shots = [
+      ["Pembuka kota", "Wide establishing shot, drone turun perlahan", "Kota saat golden hour, kabut tipis, lampu mulai menyala", "Ambience kota, musik synth pelan", 6],
+      ["Sang tokoh", "Medium close-up, lensa 50mm, dolly in", "Tokoh menatap layar ponsel, wajah diterangi cahaya biru", "Notifikasi berbunyi", 4],
+      ["Keputusan", "Over-the-shoulder, handheld", "Tangan menekan tombol, refleksi oranye di kaca", "Detak jantung samar", 3],
+      ["Perubahan", "Tracking shot samping", "Tokoh berjalan cepat, latar bergerak kabur", "Musik naik, ritme drum", 5],
+      ["Puncak", "Low angle, slow motion", "Tokoh berdiri di atap, langit oranye-biru", "Musik puncak, hening sesaat", 4],
+      ["Penutup", "Extreme wide, kamera naik", "Siluet tokoh kecil di tengah cakrawala", "Narasi penutup, fade out", 6],
+    ];
+    return `${DEMO_NOTE}\n\nStoryboard untuk: **${topic}**\n\n${shots
+      .map(
+        ([t, cam, vis, snd, dur], i) =>
+          `### Shot ${i + 1} — ${t}\n- **Kamera:** ${cam}\n- **Visual:** ${vis}\n- **Suara:** ${snd}\n- **Durasi:** ${dur} detik`,
+      )
+      .join("\n\n")}\n\n### Catatan sutradara\n- Jaga palet oranye-biru agar konsisten antar shot.\n- Potong di ketukan musik untuk transisi shot 3 → 4.`;
+  }
+
+  if (kind === "studio" && id === "marketing") {
+    return `${DEMO_NOTE}
+
+### Ide besar
+“Hasil nyata, tanpa ribet” — posisikan produk sebagai jalan pintas yang tetap berkualitas untuk: **${topic}**.
+
+### Target audiens
+- Usia 22–35, aktif di Instagram & TikTok
+- Sibuk, menghargai kepraktisan, sensitif terhadap bukti sosial
+
+### 5 hook iklan
+1. "Berhenti scroll kalau kamu masih ngerjain ini manual."
+2. "3 detik ini bisa hemat 3 jam kamu minggu ini."
+3. "Ini alasan kompetitormu kelihatan selalu siap."
+4. "Saya coba 7 hari, ini hasilnya."
+5. "Kesalahan kecil yang bikin jualan sepi."
+
+### Pembagian kanal & budget
+| Kanal | Porsi | Tujuan |
+|---|---|---|
+| Instagram Reels | 45% | Jangkauan |
+| TikTok | 35% | Interaksi |
+| WhatsApp broadcast | 20% | Konversi |
+
+### Kalender konten 7 hari
+| Hari | Format | Topik |
+|---|---|---|
+| Sen | Reels | Masalah yang relate |
+| Sel | Carousel | 3 tips cepat |
+| Rab | TikTok | Behind the scene |
+| Kam | Story | Polling audiens |
+| Jum | Reels | Testimoni |
+| Sab | Live | Tanya jawab |
+| Min | Carousel | Promo akhir pekan |
+
+### Metrik yang dipantau
+CTR, biaya per klik, rasio simpan konten, dan jumlah chat masuk.`;
+  }
+
+  if (kind === "tool") {
+    return `${DEMO_NOTE}\n\n### Hasil contoh\n- Variasi 1 untuk **${topic}**: kalimat pembuka yang kuat, manfaat utama, lalu ajakan bertindak.\n- Variasi 2: sudut pandang cerita pelanggan, ditutup dengan penawaran jelas.\n- Variasi 3: gaya singkat dan langsung, cocok untuk story.\n\n_Dengan API key aktif, tool ini menghasilkan teks lengkap sesuai instruksinya._`;
+  }
+
+  const agent = getAgent(id) ?? agents[0];
+  return `${DEMO_NOTE}
+
+Halo, aku **${agent.name}** (${agent.role}). Untuk: **${topic}**, begini cara aku mengerjakannya:
+
+### Rencana kerja
+1. **Pahami tujuan** — siapa targetnya, apa hasil yang diharapkan, dan batas waktunya.
+2. **${agent.skills[0]}** — susun draf pertama yang langsung bisa dipakai.
+3. **${agent.skills[1] ?? "Penyempurnaan"}** — rapikan sesuai gaya bisnismu.
+4. **Cek & ukur** — tentukan 2–3 indikator untuk menilai hasilnya.
+
+### Yang aku butuhkan darimu
+- Nama bisnis dan produk utama
+- Target pelanggan
+- Contoh yang kamu suka (opsional)
+
+Balas dengan detail di atas, nanti aku lanjutkan.`;
+}

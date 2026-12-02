@@ -1,26 +1,819 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-ink: #000000;
+  --color-ink-2: #05070b;
+  --color-panel: #0a0d13;
+  --color-panel-2: #10141c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-muted: #9ba9c4;
+  --color-soft: #d1d4e3;
+  --color-flare: #ff8a1f;
+  --color-amber: #ffac0a;
+  --color-azure: #3b6dff;
+  --color-sky: #7da4ff;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-spin-slow: spin 24s linear infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-beam: beam 6s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-kenburns: kenburns 9s ease-in-out infinite alternate;
+
+  @keyframes grow {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+  @keyframes kenburns {
+    0% { transform: scale(1) translate(0, 0); filter: hue-rotate(0deg); }
+    100% { transform: scale(1.18) translate(-3%, -2%); filter: hue-rotate(25deg); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes beam {
+    0%, 100% { opacity: 0.55; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.08); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
   }
 }
 
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #000;
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgb(59 109 255 / 0.45);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(125 164 255 / 0.8);
+  outline-offset: 2px;
+}
+
+/* Kelas komponen berada di layer "components" supaya utilitas Tailwind tetap bisa menimpanya. */
+@layer components {
+/* ---------- Tipografi ---------- */
+
+.heading-hero {
+  font-size: clamp(40px, 6.4vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+
+.heading-xl {
+  font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+.heading-md {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+.text-fade {
+  background: linear-gradient(90deg, #fff 0%, rgb(255 255 255 / 0.32) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-flare {
+  background: linear-gradient(90deg, #ffc27a 0%, #ff8a1f 35%, #7da4ff 75%, #3b6dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Permukaan ---------- */
+
+.glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+  border: 1px solid rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.panel {
+  background: linear-gradient(180deg, #0c1017 0%, #07090d 100%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.panel-glow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.panel-glow::before {
+  content: "";
+  position: absolute;
+  inset: auto -20% -60% auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(255 138 31 / 0.22), transparent 65%);
+  z-index: -1;
+  pointer-events: none;
+}
+.panel-glow::after {
+  content: "";
+  position: absolute;
+  inset: -50% auto auto -20%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(59 109 255 / 0.18), transparent 65%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hairline {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.18), transparent);
+  height: 1px;
+}
+
+.grid-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Tombol ---------- */
+
+.btn-glow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  background:
+    linear-gradient(#06070a, #06070a) padding-box,
+    linear-gradient(100deg, #ffc27a 0%, #ff8a1f 28%, #7da4ff 72%, #3b6dff 100%) border-box;
+  border: 1.5px solid transparent;
+  box-shadow:
+    -8px 0 22px -10px rgb(255 138 31 / 0.85),
+    8px 0 22px -10px rgb(59 109 255 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s;
+}
+.btn-glow:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    -10px 0 30px -8px rgb(255 138 31 / 0.95),
+    10px 0 30px -8px rgb(59 109 255 / 1),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.btn-glow:disabled {
+  opacity: 0.5;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.04);
+  transition: background 0.2s, border-color 0.2s;
+}
+.btn-ghost:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+.btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #05070b;
+  background: #fff;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.btn-light:hover {
+  opacity: 0.9;
+}
+
+.btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* ---------- Elemen kecil ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--color-soft);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  color: var(--color-soft);
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  transition: border-color 0.2s, background 0.2s;
+}
+.input::placeholder {
+  color: rgb(155 169 196 / 0.7);
+}
+.input:focus {
+  outline: none;
+  border-color: rgb(125 164 255 / 0.6);
+  background: rgb(255 255 255 / 0.06);
+}
+textarea.input {
+  height: auto;
+  min-height: 110px;
+  padding: 12px 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ba9c4' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+select.input option {
+  background: #0a0d13;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.04) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* ---------- Orb ---------- */
+
+.orb {
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0) 22%),
+    radial-gradient(circle at 26% 74%, #ffb45c 0%, rgb(255 138 31 / 0.85) 22%, rgb(255 138 31 / 0) 52%),
+    radial-gradient(circle at 78% 40%, #8fb2ff 0%, rgb(59 109 255 / 0.9) 30%, rgb(59 109 255 / 0) 62%),
+    radial-gradient(circle at 50% 50%, #16203d 0%, #05070d 72%);
+  box-shadow:
+    inset -18px -26px 50px rgb(0 0 0 / 0.55),
+    inset 10px 12px 34px rgb(255 255 255 / 0.18),
+    0 0 70px rgb(59 109 255 / 0.35),
+    0 0 120px rgb(255 138 31 / 0.18);
+}
+
+/* ---------- Reveal saat scroll ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(8px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* ---------- Konten markdown dari AI ---------- */
+
+.prose-ai {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #e6e9f2;
+}
+.prose-ai > * + * {
+  margin-top: 0.75em;
+}
+.prose-ai h1,
+.prose-ai h2,
+.prose-ai h3 {
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-top: 1.2em;
+}
+.prose-ai h1 { font-size: 1.35em; }
+.prose-ai h2 { font-size: 1.2em; }
+.prose-ai h3 { font-size: 1.05em; }
+.prose-ai ul,
+.prose-ai ol {
+  padding-left: 1.3em;
+}
+.prose-ai ul { list-style: disc; }
+.prose-ai ol { list-style: decimal; }
+.prose-ai li + li { margin-top: 0.3em; }
+.prose-ai li::marker { color: var(--color-muted); }
+.prose-ai strong { color: #fff; font-weight: 600; }
+.prose-ai a { color: var(--color-sky); text-decoration: underline; text-underline-offset: 3px; }
+.prose-ai code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.08);
+}
+.prose-ai pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #05070b;
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+.prose-ai pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.prose-ai hr {
+  border: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.1);
+}
+.prose-ai table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.prose-ai th,
+.prose-ai td {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  padding: 6px 10px;
+  text-align: left;
+}
+.prose-ai th { background: rgb(255 255 255 / 0.04); font-weight: 500; }
+}
+
+/* =========================================================
+   MOTION: teks kinetik, kedalaman ala kamera, elemen hidup
+   (teknik dipinjam dari skill teks-kinetik-3d & skill-edit-rizky,
+   diterjemahkan ke web: kata muncul 3D, parallax lapisan,
+   grafik yang menggambar dirinya, ikon yang bereaksi)
+   ========================================================= */
+
+@property --ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ang { to { --ang: 360deg; } }
+
+@keyframes kw-in {
+  0% { opacity: 0; transform: translate3d(0, 0.6em, -90px) rotateX(-88deg) scale(0.94); filter: blur(14px); }
+  55% { filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes kw-shine {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: var(--lo, 0.2); transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@keyframes chip-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.6deg); }
+  50% { transform: translate3d(0, -13px, 0) rotate(0.9deg); }
+}
+@keyframes ico-hop {
+  0% { transform: none; }
+  30% { transform: translateY(-3px) scale(1.2) rotate(-9deg); }
+  60% { transform: translateY(0) scale(0.95) rotate(5deg); }
+  100% { transform: none; }
+}
+@keyframes ico-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: scale(1.2) rotate(14deg); filter: drop-shadow(0 0 5px rgb(255 172 10 / 0.85)); }
+}
+@keyframes ico-ring {
+  0%, 68%, 100% { transform: rotate(0deg); }
+  72% { transform: rotate(18deg); }
+  76% { transform: rotate(-16deg); }
+  80% { transform: rotate(12deg); }
+  84% { transform: rotate(-9deg); }
+  88% { transform: rotate(5deg); }
+}
+@keyframes ico-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes ico-nudge-l { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+@keyframes ico-nudge-ur { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -3px); } }
+@keyframes ico-pop-in {
+  0% { transform: scale(0.2) rotate(-70deg); opacity: 0; }
+  60% { transform: scale(1.3) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes ico-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+@keyframes mock-draw { to { stroke-dashoffset: 0; } }
+@keyframes mock-grow-y { to { transform: scaleY(1); } }
+@keyframes mock-grow-x { to { transform: scaleX(1); } }
+@keyframes mock-ring { to { stroke-dasharray: 68 100; } }
+@keyframes mock-pulse {
+  0%, 100% { box-shadow: 0 0 6px var(--c, #fff); }
+  50% { box-shadow: 0 0 20px var(--c, #fff); }
+}
+@keyframes sheen {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+@keyframes drift {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-1.6%, -1.3%, 0); }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bar-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 26px rgb(255 138 31 / 0.25)); }
+  50% { filter: drop-shadow(0 0 56px rgb(125 164 255 / 0.5)); }
+}
+@keyframes line-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-dot-face {
+  from { transform: rotate(0deg) scaleY(3.57) rotate(18deg); }
+  to { transform: rotate(-360deg) scaleY(3.57) rotate(18deg); }
+}
+@keyframes orbit-depth {
+  0%, 20% { opacity: 0.12; }
+  30%, 70% { opacity: 1; }
+  80%, 100% { opacity: 0.12; }
+}
+@keyframes type-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@layer components {
+  /* ---------- Teks kinetik ---------- */
+  .kinetic { perspective: 1000px; }
+  .kw {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity, filter;
+    animation: kw-in 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 85ms + var(--d, 120ms));
+  }
+  .kw-shine {
+    background: linear-gradient(100deg, #fff 0%, #fff 24%, #ffd29a 36%, #ff8a1f 46%, #8fb2ff 58%, #fff 72%, #fff 100%);
+    background-size: 280% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      kw-in 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) both,
+      kw-shine 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 85ms + var(--d, 120ms)), 1.8s;
+  }
+
+  /* ---------- Bintang & elemen latar ---------- */
+  .star {
+    position: absolute;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+    animation: twinkle var(--dur, 4s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .spot {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      620px circle at calc(50% + var(--mx, 0) * 38%) calc(34% + var(--my, 0) * 22%),
+      rgb(125 164 255 / 0.16),
+      rgb(255 138 31 / 0.06) 45%,
+      transparent 70%
+    );
+  }
+
+  /* ---------- Kedalaman: parallax pointer + scroll ---------- */
+  .px {
+    transform: translate3d(
+      calc(var(--mx, 0) * var(--dx, 0) * 1px),
+      calc(var(--my, 0) * var(--dy, 0) * 1px + var(--sy, 0) * var(--sc, 0) * 1px),
+      0
+    );
+    will-change: transform;
+  }
+  .chip-bob {
+    animation: chip-bob var(--dur, 7s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .scroll-tilt {
+    transform: perspective(1500px) rotateX(calc((1 - var(--p, 1)) * 24deg))
+      translate3d(0, calc((1 - var(--p, 1)) * 34px), 0) scale(calc(0.93 + var(--p, 1) * 0.07));
+    transform-origin: 50% 0%;
+    will-change: transform;
+  }
+
+  /* ---------- Tilt kartu 3D saat disentuh kursor ---------- */
+  .tilt {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
+  }
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--go, 0);
+    transition: opacity 0.3s;
+    mix-blend-mode: overlay;
+    background: radial-gradient(280px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.55), transparent 62%);
+  }
+
+  /* ---------- Mockup dashboard yang menggambar dirinya ---------- */
+  .mock-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  [data-shown="true"] .mock-draw {
+    animation: mock-draw 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation-delay: var(--d, 0.2s);
+  }
+  .mock-bar { transform: scaleY(0); transform-origin: 50% 100%; }
+  [data-shown="true"] .mock-bar {
+    animation: mock-grow-y 1s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 0.35s);
+  }
+  .mock-fill { transform: scaleX(0); transform-origin: 0 50%; }
+  [data-shown="true"] .mock-fill {
+    animation: mock-grow-x 1.2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 120ms + 0.4s);
+  }
+  .mock-ring { stroke-dasharray: 0 100; }
+  [data-shown="true"] .mock-ring { animation: mock-ring 1.7s cubic-bezier(0.3, 0.8, 0.3, 1) 0.5s forwards; }
+  .mock-tile { animation: mock-pulse 3.4s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+
+  /* ---------- Ikon yang bereaksi (berlaku untuk semua ikon Lucide) ---------- */
+  svg.lucide { transform-box: fill-box; transform-origin: 50% 50%; }
+  :is(a, button, [role="tab"], label, summary):hover svg.lucide,
+  .group:hover svg.lucide {
+    animation: ico-hop 0.6s cubic-bezier(0.3, 1.6, 0.4, 1) both;
+  }
+  :is(a, button):hover svg.lucide-arrow-right,
+  .group:hover svg.lucide-arrow-right { animation: ico-nudge 0.7s ease-in-out infinite; }
+  :is(a, button):hover svg.lucide-arrow-left { animation: ico-nudge-l 0.7s ease-in-out infinite; }
+  :is(a, button):hover svg.lucide-arrow-up-right,
+  .group:hover svg.lucide-arrow-up-right { animation: ico-nudge-ur 0.7s ease-in-out infinite; }
+  svg.lucide-sparkles, svg.lucide-stars { animation: ico-twinkle 3.2s ease-in-out infinite; }
+  svg.lucide-bell[data-ring] { animation: ico-ring 5s ease-in-out infinite; transform-origin: 50% 8%; }
+  svg.lucide[data-float] { animation: ico-float 3.4s ease-in-out infinite; }
+  svg.lucide[data-still] { animation: none !important; }
+
+  /* ---------- Judul bagian: ikon muncul + garis tergambar ---------- */
+  .reveal[data-shown="true"] .section-label svg {
+    animation: ico-pop-in 0.9s cubic-bezier(0.3, 1.5, 0.4, 1) 0.35s both;
+  }
+  .section-label { position: relative; }
+  .section-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.06));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .reveal[data-shown="true"] .section-label::after { animation: line-draw 1.2s cubic-bezier(0.3, 0.8, 0.2, 1) 0.2s forwards; }
+
+  /* ---------- Kilau tombol & gambar ---------- */
+  .btn-glow { overflow: hidden; isolation: isolate; }
+  .btn-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%);
+    transform: translateX(-130%);
+    animation: sheen 6s ease-in-out 2.4s infinite;
+  }
+  .animate-drift { animation: drift 20s ease-in-out infinite alternate; }
+  .animate-glow { animation: glow-pulse 6s ease-in-out infinite; }
+  .animate-page { animation: page-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .animate-bar { animation: bar-in 0.45s cubic-bezier(0.3, 1.5, 0.4, 1) both; }
+
+  /* ---------- Bingkai bercahaya yang berputar ---------- */
+  .spin-border { position: relative; }
+  .spin-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--ang), transparent 0 60%, rgb(255 138 31 / 0.95) 76%, rgb(125 164 255) 90%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ang 5s linear infinite;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* ---------- Orbit di sekeliling bola ---------- */
+  .orbit-plane {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150%;
+    aspect-ratio: 1;
+    margin: -75% 0 0 -75%;
+    transform: rotate(-18deg) scaleY(0.28);
+    pointer-events: none;
+  }
+  .orbit-spin { position: absolute; inset: 0; animation: orbit-spin var(--dur, 11s) linear infinite; }
+  .orbit-dot {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 0 14px 4px rgb(255 172 10 / 0.85), 0 0 34px 8px rgb(59 109 255 / 0.5);
+    animation:
+      orbit-dot-face var(--dur, 11s) linear infinite,
+      orbit-depth var(--dur, 11s) linear infinite;
+  }
+
+  /* ---------- Kalimat yang menyala kata demi kata ---------- */
+  .sw-word {
+    opacity: clamp(0.16, calc(0.16 + (var(--p, 1) * 1.25 - var(--k, 0)) * 7), 1);
+    transition: opacity 0.2s linear;
+  }
+  .sw-dim { color: rgb(255 255 255 / 0.58); }
+
+  /* ---------- Animasi dijeda sampai elemen masuk layar ---------- */
+  .gated:not([data-shown="true"]) .kw,
+  .reveal:not([data-shown="true"]) .kw { animation-play-state: paused; }
+
+  /* ---------- Ikon yang naik dan mendarat mengikuti scroll ---------- */
+  .rise {
+    --q: clamp(0, calc((var(--p, 1) - var(--o, 0)) / 0.42), 1);
+    opacity: var(--q);
+    transform: translate3d(0, calc((1 - var(--q)) * var(--ry, 150) * 1px), 0)
+      scale(calc(0.5 + var(--q) * 0.5)) rotate(calc((1 - var(--q)) * var(--rr, -14) * 1deg));
+    filter: blur(calc((1 - var(--q)) * 12px));
+    will-change: transform, opacity, filter;
+  }
+  /* seni ikon berlatar hitam: layar menghapus hitam, tepi dilembutkan supaya tak ada kotak */
+  .icon-art {
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 70%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 70%);
+  }
+  /* kemunculan berurutan saat masuk layar (dipakai baris ikon di layar kecil) */
+  .pop {
+    opacity: 0;
+    transform: translate3d(0, 38px, 0) scale(0.6) rotate(-10deg);
+    filter: blur(10px);
+    transition:
+      opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 1s cubic-bezier(0.3, 1.5, 0.4, 1),
+      filter 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  [data-shown="true"] .pop { opacity: 1; transform: none; filter: none; }
+
+  /* ---------- Placeholder yang mengetik ---------- */
+  .caret::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.12em;
+    background: currentColor;
+    animation: type-caret 1s steps(1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+  }
+  .px, .scroll-tilt, .tilt { transform: none !important; }
 }
