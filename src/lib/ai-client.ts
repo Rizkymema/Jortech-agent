@@ -9,8 +9,8 @@ export type AiUsage = { model: string; inputTokens: number; outputTokens: number
 export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
-  /** Model dan biaya kredit jawaban ini (hanya untuk jawaban live). */
-  meta?: { model: string; credits: number };
+  /** Model dan biaya kredit (jawaban live), serta lama pengerjaan. */
+  meta?: { model?: string; credits?: number; durationMs?: number };
 };
 
 export type AiMode = "live" | "demo";

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Sparkles, Square } from "lucide-react";
+import { DocumentActions } from "@/components/chat/artifact-panel";
 import { Markdown } from "@/components/ui/markdown";
+import { documentTitle } from "@/lib/artifacts";
 import { streamGenerate, type AiUsage } from "@/lib/ai-client";
 import { modelLabel } from "@/lib/models";
 
@@ -98,7 +100,14 @@ export function OutputPanel({
         )}
       </div>
       {output ? (
-        <Markdown text={output} />
+        <>
+          <Markdown text={output} />
+          {!busy && (
+            <div className="mt-5 border-t border-white/[0.06] pt-4">
+              <DocumentActions text={output} title={documentTitle(output, "Hasil Studio")} />
+            </div>
+          )}
+        </>
       ) : (
         <div className="space-y-3">
           <div className="skeleton h-5 w-1/3 rounded" />

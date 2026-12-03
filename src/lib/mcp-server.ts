@@ -71,6 +71,8 @@ export function createJorgtechMcpServer(): McpServer {
         "Untuk tugas bisnis atau kreatif apa pun, panggil jorgtech_kerjakan dengan tugas pengguna: bila pengguna menyebut nama agen " +
         "(mis. 'pakai Lingga'), isi `agent`; bila tidak, server memilih agen yang paling cocok otomatis. " +
         "Sampaikan hasilnya apa adanya, termasuk siapa yang mengerjakan dan baris biaya (model dan kredit). " +
+        "Bila hasil berisi satu file HTML lengkap (```html), tampilkan sebagai artifact/pratinjau atau simpan sebagai file .html bila kamu bisa; " +
+        "bila hasil berupa dokumen (diawali # judul), tawarkan menyimpannya sebagai file (.md/.docx/.pdf) bila kamu bisa. " +
         "Tool lain: jorgtech_list_agents (cari agen), jorgtech_run_tool, jorgtech_campaign, jorgtech_storyboard, jorgtech_models.",
     },
   );

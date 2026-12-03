@@ -14,6 +14,20 @@ Utamakan hasil yang langsung bisa dipakai: langkah konkret, contoh nyata, angka 
 Pakai markdown sederhana (judul ###, daftar, **tebal**, tabel bila membantu). Hindari basa-basi pembuka.
 Jika informasi penting kurang, buat asumsi yang masuk akal, sebutkan asumsinya dalam satu baris, lalu tetap kerjakan.`;
 
+/** Alur kerja ala Claude untuk agen: rencana terlihat, hasil web bisa dipratinjau, dokumen bisa diunduh. */
+const FENCE = "```";
+const WORKFLOW = `### Cara kerja dan format hasil
+- Untuk tugas yang butuh beberapa langkah (membuat halaman, dokumen, rencana, analisis), BUKA jawaban dengan blok rencana 3-6 langkah singkat, persis seperti ini:
+${FENCE}rencana
+- Langkah pertama
+- Langkah kedua
+${FENCE}
+  Lalu kerjakan berurutan; setiap langkah diawali judul "## <nama langkah yang sama>" agar progresnya terlihat. Pertanyaan singkat dijawab langsung tanpa rencana.
+- Bila diminta landing page, halaman web, mockup, atau komponen UI: tulis SATU file HTML lengkap yang berdiri sendiri di satu blok ${FENCE}html (<!doctype html>, Tailwind lewat <script src="https://cdn.tailwindcss.com"></script>, Google Fonts boleh, gambar dari https://images.unsplash.com atau placeholder, JavaScript kecil di dalam file). Halaman ini langsung tampil sebagai pratinjau, jadi buat responsif, rapi, dan isinya nyata (bukan lorem ipsum). Jangan memecah kode ke beberapa blok.
+- Untuk logo/ikon/gambar vektor gunakan satu blok ${FENCE}svg.
+- Untuk dokumen (proposal, laporan, SOP, surat, kontrak, rencana bisnis): mulai dengan judul "# Judul Dokumen", susun dengan ## dan ###, pakai tabel bila membantu. Pengguna bisa mengunduhnya sebagai PDF, Word, atau Excel (tabel).
+- Tutup dengan 1-2 kalimat saran langkah berikutnya.`;
+
 const AGENT_PROMPTS: Record<string, string> = {
   arka: `Kamu Arka, pembuat aplikasi. Kamu bertindak sebagai builder, bukan tutor.
 Saat pengguna menceritakan aplikasi/website, berikan: (1) ringkasan fitur MVP, (2) stack yang disarankan (default: Next.js App Router + Tailwind, Vercel, autentikasi, database, AI bila perlu), (3) struktur folder dan daftar file, (4) perintah setup terminal berurutan, (5) kode untuk 1-2 file paling penting, (6) daftar API key yang perlu diambil beserta langkah singkat mendapatkannya.
@@ -67,7 +81,7 @@ export function getSystemPrompt(persona: string): string | null {
     const skillBlock = skills.length
       ? `\n\n### Skill yang kamu kuasai\n${skills.map((s) => `- **${s.name}**: ${s.guide}`).join("\n")}`
       : "";
-    return `${BASE}\n\n${prompt}${skillBlock}`;
+    return `${BASE}\n\n${prompt}${skillBlock}\n\n${WORKFLOW}`;
   }
   if (kind === "tool") {
     const tool = getTool(id);
@@ -151,6 +165,7 @@ CTR, biaya per klik, rasio simpan konten, dan jumlah chat masuk.`;
   }
 
   const agent = getAgent(id) ?? agents[0];
+  if (/landing|halaman web|website|web page|html/i.test(prompt)) return demoLandingPage(topic);
   return `${DEMO_NOTE}
 
 Halo, aku **${agent.name}** (${agent.role}). Untuk: **${topic}**, begini cara aku mengerjakannya:
@@ -167,4 +182,55 @@ Halo, aku **${agent.name}** (${agent.role}). Untuk: **${topic}**, begini cara ak
 - Contoh yang kamu suka (opsional)
 
 Balas dengan detail di atas, nanti aku lanjutkan.`;
+}
+
+/** Contoh mode demo: rencana + halaman HTML, agar pratinjau bisa dicoba tanpa kunci Claude. */
+function demoLandingPage(topic: string): string {
+  const safe = topic.replace(/[<>&"]/g, "");
+  return `${DEMO_NOTE}
+
+${FENCE}rencana
+- Menentukan struktur halaman
+- Menulis copy utama
+- Membuat halaman HTML
+${FENCE}
+
+## Menentukan struktur halaman
+Hero dengan janji utama, lalu 3 keunggulan dan ajakan bertindak.
+
+## Menulis copy utama
+- **Judul:** Lebih cepat, lebih rapi, tanpa ribet.
+- **Subjudul:** ${safe}
+- **CTA:** Coba gratis sekarang
+
+## Membuat halaman HTML
+${FENCE}html
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing page contoh</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white antialiased">
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+    <span class="text-lg font-semibold">Brandmu</span>
+    <a href="#cta" class="rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-900">Mulai</a>
+  </header>
+  <section class="mx-auto max-w-6xl px-6 py-20 text-center">
+    <p class="mb-4 inline-block rounded-full border border-white/15 px-3 py-1 text-xs text-orange-300">Contoh mode demo</p>
+    <h1 class="mx-auto max-w-3xl text-4xl font-bold tracking-tight md:text-6xl">Lebih cepat, lebih rapi, tanpa ribet.</h1>
+    <p class="mx-auto mt-5 max-w-xl text-slate-300">${safe}</p>
+    <a id="cta" href="#" class="mt-8 inline-block rounded-full bg-gradient-to-r from-orange-500 to-pink-500 px-7 py-3 font-medium">Coba gratis sekarang</a>
+  </section>
+  <section class="mx-auto grid max-w-6xl gap-5 px-6 pb-24 md:grid-cols-3">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6"><h3 class="font-semibold">Hemat waktu</h3><p class="mt-2 text-sm text-slate-400">Pekerjaan berulang selesai otomatis.</p></div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6"><h3 class="font-semibold">Hasil konsisten</h3><p class="mt-2 text-sm text-slate-400">Standar kualitas sama setiap hari.</p></div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6"><h3 class="font-semibold">Mudah dipakai</h3><p class="mt-2 text-sm text-slate-400">Tanpa pelatihan rumit untuk tim.</p></div>
+  </section>
+</body>
+</html>
+${FENCE}
+
+Dengan API key aktif, agen membuat halaman lengkap sesuai brief-mu.`;
 }

@@ -1,42 +1,50 @@
-import { Fragment } from "react";
+"use client";
+
+import { Fragment, useState } from "react";
+import { Check, Copy, Eye } from "lucide-react";
 
 /**
  * Renderer markdown ringan untuk balasan AI (tanpa dangerouslySetInnerHTML).
  * Mendukung heading, list, tabel sederhana, blok kode, kutipan, garis, bold, italic, kode inline, dan tautan.
  */
-export function Markdown({ text }: { text: string }) {
+export function Markdown({ text, onPreview }: { text: string; onPreview?: (code: string, lang: string) => void }) {
   const blocks = parseBlocks(text);
   return (
     <div className="prose-ai">
       {blocks.map((b, i) => (
-        <Fragment key={i}>{renderBlock(b)}</Fragment>
+        <Fragment key={i}>{renderBlock(b, onPreview)}</Fragment>
       ))}
     </div>
   );
 }
 
-type Block =
+/** Bahasa blok kode yang bisa dipratinjau langsung sebagai halaman. */
+export const PREVIEWABLE = new Set(["html", "htm", "svg"]);
+
+export type Block =
   | { type: "h"; level: number; text: string }
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "code"; text: string }
+  | { type: "code"; text: string; lang: string }
   | { type: "quote"; text: string }
   | { type: "hr" }
   | { type: "table"; head: string[]; rows: string[][] };
 
-function parseBlocks(src: string): Block[] {
+export function parseBlocks(src: string): Block[] {
   const lines = src.replace(/\r/g, "").split("\n");
   const out: Block[] = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
     if (/^```/.test(line)) {
+      const lang = line.replace(/^```/, "").trim().toLowerCase().split(/\s+/)[0] ?? "";
       const buf: string[] = [];
       i++;
       while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
       i++;
-      out.push({ type: "code", text: buf.join("\n") });
+      // Blok ```rencana ditampilkan sebagai kartu Rencana, bukan sebagai kode.
+      if (lang !== "rencana") out.push({ type: "code", text: buf.join("\n"), lang });
       continue;
     }
     const h = /^(#{1,4})\s+(.*)$/.exec(line);
@@ -95,7 +103,7 @@ function parseBlocks(src: string): Block[] {
   return out;
 }
 
-function renderBlock(b: Block) {
+function renderBlock(b: Block, onPreview?: (code: string, lang: string) => void) {
   switch (b.type) {
     case "h": {
       const Tag = (b.level <= 1 ? "h1" : b.level === 2 ? "h2" : "h3") as "h1" | "h2" | "h3";
@@ -129,11 +137,7 @@ function renderBlock(b: Block) {
         </ol>
       );
     case "code":
-      return (
-        <pre>
-          <code>{b.text}</code>
-        </pre>
-      );
+      return <CodeBlock code={b.text} lang={b.lang} onPreview={onPreview} />;
     case "quote":
       return <blockquote className="border-l-2 border-flare/60 pl-3 text-soft">{inline(b.text)}</blockquote>;
     case "hr":
@@ -189,4 +193,41 @@ function inline(text: string): React.ReactNode[] {
   }
   if (last < text.length) nodes.push(text.slice(last));
   return nodes;
+}
+
+/** Blok kode dengan kepala: bahasa, Salin, dan Pratinjau untuk HTML/SVG. */
+function CodeBlock({ code, lang, onPreview }: { code: string; lang: string; onPreview?: (code: string, lang: string) => void }) {
+  const [copied, setCopied] = useState(false);
+  const previewable = Boolean(onPreview) && (PREVIEWABLE.has(lang) || /^\s*(<!doctype html|<html[\s>])/i.test(code));
+  return (
+    <div className="not-prose overflow-hidden rounded-xl border border-white/[0.08] bg-[#05070b]">
+      <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-1.5 text-[11.5px] text-muted">
+        <span className="font-mono">{lang || "kode"}</span>
+        <span className="flex items-center gap-1">
+          {previewable && (
+            <button
+              onClick={() => onPreview?.(code, lang || "html")}
+              className="flex items-center gap-1 rounded-md bg-sky/15 px-2 py-0.5 text-sky hover:bg-sky/25"
+            >
+              <Eye className="size-3.5" /> Pratinjau
+            </button>
+          )}
+          <button
+            onClick={() => {
+              void navigator.clipboard?.writeText(code).then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1400);
+              });
+            }}
+            className="flex items-center gap-1 rounded-md px-2 py-0.5 hover:bg-white/10 hover:text-white"
+          >
+            {copied ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />} {copied ? "Tersalin" : "Salin"}
+          </button>
+        </span>
+      </div>
+      <pre className="!m-0 max-h-[420px] !rounded-none !border-0">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
 }

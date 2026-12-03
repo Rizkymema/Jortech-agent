@@ -61,6 +61,7 @@ Jorgtech punya ${agentCount} agen spesialis (${categories.join(", ")}). Mereka b
    - \`agent\`: isi hanya bila pengguna menyebut agen (mis. "pakai Lingga" → \`"Lingga"\`). Bila tidak disebut, kosongkan: server memilih agen paling cocok sesuai kata kunci tugas.
    - \`model\` (opsional): hanya bila pengguna meminta model tertentu.
 3. Sampaikan hasilnya apa adanya, termasuk baris "Dikerjakan oleh …" dan baris biaya (model dan kredit). Boleh merapikan format, jangan mengubah isi.
+   Bila hasil berisi satu file HTML lengkap (blok html), tampilkan sebagai artifact/pratinjau atau simpan sebagai file .html bila bisa. Bila berupa dokumen (diawali # judul), tawarkan menyimpannya sebagai file .md/.docx/.pdf.
 4. Tugas besar berisi beberapa bagian (mis. landing page + iklan + caption): pecah dan panggil \`jorgtech_kerjakan\` untuk tiap bagian supaya tiap bagian ditangani spesialisnya.
 5. Untuk mencari agen tertentu, pakai \`jorgtech_list_agents\` dengan \`query\` atau \`category\`.
 
@@ -95,6 +96,7 @@ ${agent.name} adalah agen AI di Jorgtech. Agen ini berjalan di server Jorgtech d
    - \`message\`: tugas lengkap tadi
    - \`model\` (opsional): hanya bila pengguna meminta model tertentu; lihat \`jorgtech_models\`.
 3. Sampaikan hasil dari ${agent.name} kepada pengguna apa adanya, termasuk baris biaya (model dan kredit) di akhir. Boleh merapikan format, jangan mengubah isi.
+   Bila hasil berisi satu file HTML lengkap (blok html), tampilkan sebagai artifact/pratinjau atau simpan sebagai file .html bila bisa. Bila berupa dokumen (diawali # judul), tawarkan menyimpannya sebagai file .md/.docx/.pdf.
 4. Untuk revisi, panggil lagi \`jorgtech_ask_agent\` dengan hasil sebelumnya dan permintaan perubahannya di \`message\`.
 
 ## Jika server MCP jorgtech belum tersambung

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Pause, Play, Plus, Sparkles, Square, Trash2 } from "lucide-react";
+import { DocumentActions } from "@/components/chat/artifact-panel";
 import { Markdown } from "@/components/ui/markdown";
+import { documentTitle } from "@/lib/artifacts";
 import { streamGenerate, type AiUsage } from "@/lib/ai-client";
 import type { ToolDef } from "@/lib/data";
 import { modelLabel } from "@/lib/models";
@@ -126,6 +128,11 @@ function AiTool({ tool }: { tool: ToolDef }) {
             )}
           </div>
           {output ? <Markdown text={output} /> : <div className="skeleton h-24 rounded-xl" />}
+          {output && !busy && (
+            <div className="mt-4 border-t border-white/[0.06] pt-3">
+              <DocumentActions text={output} title={documentTitle(output, tool.name)} />
+            </div>
+          )}
         </div>
       )}
     </div>
