@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { readCredits, readSelectedModel, spendCredits } from "./store";
+import { readSelectedModel } from "./store";
+import { notifyUsageChanged } from "./use-usage";
 
 /** Info biaya satu jawaban yang dikirim server di akhir aliran. */
 export type AiUsage = { model: string; inputTokens: number; outputTokens: number; credits: number };
@@ -75,7 +76,7 @@ function parseUsage(raw: string): AiUsage | null {
 /**
  * Memanggil /api/generate dan mengalirkan teks balasan.
  * onText dipanggil dengan teks kumulatif setiap ada potongan baru.
- * Memakai model pilihan pengguna, dan memotong saldo kredit setelah jawaban live selesai.
+ * Memakai model pilihan pengguna. Pemakaian dicatat server; dashboard diberi tahu setelah jawaban live selesai.
  */
 export async function streamGenerate({
   persona,
@@ -88,12 +89,6 @@ export async function streamGenerate({
   onText: (fullText: string) => void;
   signal?: AbortSignal;
 }): Promise<{ text: string; mode: AiMode; usage: AiUsage | null }> {
-  // Kredit habis: tahan permintaan live sebelum memakai kuota Claude. Mode demo gratis.
-  const info = await loadAiInfo();
-  if (info?.mode === "live" && readCredits() <= 0) {
-    throw new Error("Kredit habis. Isi ulang di halaman Langganan untuk melanjutkan.");
-  }
-
   const res = await fetch("/api/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -141,6 +136,6 @@ export async function streamGenerate({
   const cut = raw.indexOf(TRAILER);
   const text = cut >= 0 ? raw.slice(0, cut) : raw;
   const usage = cut >= 0 ? parseUsage(raw.slice(cut + 1)) : null;
-  if (mode === "live" && usage) spendCredits(usage.credits);
+  if (mode === "live" && usage) notifyUsageChanged();
   return { text, mode, usage };
 }

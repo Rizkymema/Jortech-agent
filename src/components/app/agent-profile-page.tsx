@@ -256,7 +256,7 @@ function JobDesk({ agentId, focus }: { agentId: string; focus: string }) {
           {md ?? "Memuat..."}
         </pre>
         <p className="mt-2 text-[12px] text-muted">
-          Skill ini hanya pemanggil. Otak agen, model, dan kredit tetap di server Jorgtech dan dipanggil lewat MCP.
+          Skill ini mengambil brief agen dari server MCP Jorgtech; Claude/AI-mu yang mengerjakan, tanpa memakai kredit Jorgtech.
         </p>
       </section>
     </div>

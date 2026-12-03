@@ -4,21 +4,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUp, Building2, FolderKanban, FolderOpen, PlugZap, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Building2, FolderKanban, FolderOpen, PlugZap, Sparkles } from "lucide-react";
 import { PageContainer } from "@/components/app/page-header";
+import { CREDIT_RUPIAH, RecentActivity, SOURCE_META, StorageNotice } from "@/components/app/usage-parts";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { Counter } from "@/components/ui/counter";
 import { KineticText } from "@/components/ui/kinetic-text";
 import { Reveal } from "@/components/ui/reveal";
 import { Tilt } from "@/components/ui/tilt";
-import { agents, creativeStudios, news, type NewsItem } from "@/lib/data";
+import { agents, creativeStudios } from "@/lib/data";
 import { matchAgent, setLaunch } from "@/lib/launch";
-import { SEED_FILES, type DriveFile } from "@/lib/drive";
-import { KEYS, NO_USER, NO_WORKSPACES, START_CREDITS, usePersistentState, type User, type Workspace } from "@/lib/store";
+import { NO_FILES, type DriveFile } from "@/lib/drive";
+import { KEYS, NO_USER, NO_WORKSPACES, usePersistentState, type User, type Workspace } from "@/lib/store";
+import { useUsage } from "@/lib/use-usage";
+import type { UsageSource } from "@/lib/usage";
 import { useProjects } from "@/lib/use-projects";
 import { progressOf } from "@/lib/projects";
 import { greetingFor, useClientHour } from "@/lib/use-client-time";
-import { formatDate } from "@/lib/utils";
+import { formatRupiah } from "@/lib/utils";
 
 const SUGGESTIONS = [
   "Tulis 5 caption untuk launching sambal botol",
@@ -26,8 +29,6 @@ const SUGGESTIONS = [
   "Pilih supplier kemasan terbaik dari 3 penawaran",
   "Bikin website pemesanan katering",
 ];
-
-const NO_IDS: string[] = [];
 
 const PLACEHOLDERS = [
   "Contoh: buatkan naskah video 30 detik untuk promo laundry kiloan",
@@ -75,13 +76,13 @@ export default function OverviewPage() {
   const router = useRouter();
   const [user] = usePersistentState<User | null>(KEYS.user, NO_USER);
   const [workspaces] = usePersistentState<Workspace[]>(KEYS.workspaces, NO_WORKSPACES);
-  const [connected] = usePersistentState<string[]>(KEYS.connectors, NO_IDS);
-  const [files] = usePersistentState<DriveFile[]>(KEYS.drive, SEED_FILES);
-  const [credits] = usePersistentState<number>(KEYS.credits, START_CREDITS);
+  const [files] = usePersistentState<DriveFile[]>(KEYS.drive, NO_FILES);
+  const { status: usageStatus, enabled: usageEnabled, usage } = useUsage();
+  const creditsUsed = usage?.totals.credits ?? 0;
+  const sources = Object.entries(usage?.bySource ?? {}).sort((a, b) => b[1].credits - a[1].credits);
   const { projects } = useProjects();
   const hour = useClientHour();
   const [task, setTask] = useState("");
-  const [openNews, setOpenNews] = useState<NewsItem | null>(null);
   const suggested = matchAgent(task);
   const typed = useTypedPlaceholder(PLACEHOLDERS, task.length > 0);
 
@@ -174,31 +175,42 @@ export default function OverviewPage() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-[auto_1fr]">
           <div className="col-span-2 rounded-3xl border border-white/[0.08] bg-white/[0.02] p-5 lg:col-span-1">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="text-soft">Saldo kredit</span>
+              <span className="text-soft">Pemakaian Claude bulan ini</span>
               <Link href="/app/langganan" className="text-sky hover:underline">
-                Isi ulang
+                Rincian
               </Link>
             </div>
             <div className="mt-3 flex items-end gap-2">
               <span className="text-[34px] leading-none tabular-nums tracking-tight text-white">
-                <Counter to={credits} duration={1400} />
+                {usageStatus === "loading" && !usage ? "…" : <Counter to={creditsUsed} duration={900} />}
               </span>
-              <span className="pb-1 text-[13px] text-muted">kredit tersedia</span>
+              <span className="pb-1 text-[13px] text-muted">
+                kredit · ≈{formatRupiah(creditsUsed * CREDIT_RUPIAH)} · {usage?.totals.requests ?? 0} jawaban
+              </span>
             </div>
             <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/[0.06]">
-              <div className="w-[21%] bg-flare" />
-              <div className="w-[12%] bg-[#ff6fb5]" />
-              <div className="w-[9%] bg-azure" />
+              {sources.map(([k, v]) => (
+                <div
+                  key={k}
+                  style={{ width: `${creditsUsed ? (v.credits / creditsUsed) * 100 : 0}%`, background: SOURCE_META[k as UsageSource]?.color }}
+                />
+              ))}
             </div>
-            <div className="mt-2.5 flex gap-4 text-[11.5px] text-muted">
-              <span>● Chat tim</span>
-              <span>● Gambar</span>
-              <span>● Video</span>
+            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted">
+              {sources.length ? (
+                sources.map(([k]) => (
+                  <span key={k}>
+                    <span style={{ color: SOURCE_META[k as UsageSource]?.color }}>●</span> {SOURCE_META[k as UsageSource]?.label ?? k}
+                  </span>
+                ))
+              ) : (
+                <span>{usageStatus === "ready" && !usageEnabled ? "Pencatatan belum aktif (hubungkan Vercel Blob)" : "Belum ada pemakaian bulan ini"}</span>
+              )}
             </div>
           </div>
           <div className="col-span-2 grid grid-cols-3 gap-3 lg:col-span-1">
             <Stat icon={FolderKanban} label="Proyek" value={projects.length} href="/app/proyek" />
-            <Stat icon={PlugZap} label="Integrasi" value={connected.length} href="/app/integrasi" />
+            <Stat icon={PlugZap} label="Jawaban AI" value={usage?.totals.requests ?? 0} href="/app/langganan" />
             <Stat icon={FolderOpen} label="Berkas" value={files.length} href="/app/berkas" />
           </div>
         </div>
@@ -265,13 +277,13 @@ export default function OverviewPage() {
         <div>
           <Heading title="Tim AI" href="/app/tim" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {agents.slice(0, 9).map((a, ai) => (
+            {agents.slice(0, 9).map((a) => (
               <Link
                 key={a.id}
                 href={`/app/tim/${a.id}`}
                 className="group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 transition hover:border-white/15 hover:bg-white/[0.04]"
               >
-                <AgentAvatar name={a.name} colors={a.colors} src={a.avatar} size="md" live={ai % 3 !== 2} />
+                <AgentAvatar name={a.name} colors={a.colors} src={a.avatar} size="md" />
                 <div className="min-w-0">
                   <div className="truncate text-[14px] text-white">{a.name}</div>
                   <div className="truncate text-[12px] text-muted">{a.role}</div>
@@ -282,28 +294,20 @@ export default function OverviewPage() {
         </div>
 
         <div>
-          <Heading title="Kabar terbaru" />
-          <ol className="relative space-y-1 border-l border-white/10 pl-5">
-            {news.map((n) => (
-              <li key={n.id} className="relative">
-                <span
-                  className="absolute -left-[25px] top-4 size-2.5 rounded-full ring-4 ring-black"
-                  style={{ background: `linear-gradient(135deg, ${n.colors[0]}, ${n.colors[1]})` }}
-                />
-                <button onClick={() => setOpenNews(n)} className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-white/[0.04]">
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-white/10">
-                    <Image src={n.image} alt="" fill sizes="56px" className="object-cover" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11.5px] text-muted">
-                      {n.tag} · {formatDate(n.date)}
-                    </div>
-                    <div className="line-clamp-2 text-[14px] leading-snug text-white">{n.title}</div>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <Heading title="Aktivitas terbaru" href="/app/langganan" />
+          {usageStatus === "ready" && !usageEnabled ? (
+            <StorageNotice />
+          ) : (
+            <RecentActivity
+              events={usage?.recent ?? []}
+              limit={6}
+              empty={
+                <p className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-[14px] text-muted">
+                  {usageStatus === "loading" ? "Memuat aktivitas..." : "Belum ada aktivitas. Kirim tugas pertama dari kotak di atas."}
+                </p>
+              }
+            />
+          )}
         </div>
       </Reveal>
 
@@ -319,7 +323,6 @@ export default function OverviewPage() {
         </div>
       )}
 
-      {openNews && <NewsModal item={openNews} onClose={() => setOpenNews(null)} />}
     </PageContainer>
   );
 }
@@ -353,51 +356,5 @@ function Stat({ icon: Icon, label, value, href }: { icon: typeof Building2; labe
         <div className="mt-1.5 text-[12px] text-muted">{label}</div>
       </div>
     </Link>
-  );
-}
-
-function NewsModal({ item, onClose }: { item: NewsItem; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <div className="fixed inset-0 z-[95] grid place-items-center bg-black/75 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-label={item.title}
-        className="w-full max-w-2xl animate-fade-up overflow-hidden rounded-3xl border border-white/10 bg-[#0a0d13]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative aspect-[21/9]">
-          <Image src={item.image} alt="" fill sizes="672px" className="object-cover" />
-          <button
-            onClick={onClose}
-            className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-black/50 backdrop-blur hover:bg-black/70"
-            aria-label="Tutup"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-        <div className="max-h-[50vh] overflow-y-auto p-6 md:p-8">
-          <div className="text-[12px] text-muted">
-            {item.tag} · {formatDate(item.date)}
-          </div>
-          <h3 className="mt-2 text-[24px] leading-snug text-white">{item.title}</h3>
-          <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-soft">
-            {item.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-          {item.href && (
-            <Link href={item.href} onClick={onClose} className="btn-glow btn-sm mt-6">
-              Coba sekarang <ArrowRight className="size-4" />
-            </Link>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }

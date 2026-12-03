@@ -1,50 +1,42 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { aiModel, hasAiCredentials } from "./ai-config";
 import { findAgent, routeAgent } from "./agent-router";
-import { AiError, generateText, type Generated } from "./ai-server";
-import { agents, tools, type ToolDef } from "./data";
-import { MODELS, estimateCredits, modelLabel } from "./models";
+import { agents, tools, type Agent, type ToolDef } from "./data";
+import { getSystemPrompt } from "./personas";
 import { site } from "./site";
 import { skillsForAgent } from "./skills";
 
 /**
  * Server MCP Jorgtech. Dibuat per permintaan (stateless) oleh app/api/mcp/route.ts.
  *
- * Hanya tool yang benar-benar bisa dijalankan di server: agen, alat cepat, dan studio teks.
- * Data yang tersimpan di browser (proyek, berkas, saldo kredit) tidak terjangkau dari server,
- * jadi tidak ditawarkan sebagai tool.
+ * Lewat MCP, Jorgtech TIDAK menjalankan AI dan TIDAK memakai kredit Jorgtech. Setiap tool mengembalikan
+ * "brief kerja": peran agen, skill, dan format hasil. AI pemanggil (Claude, Gemini, ChatGPT, dll.) lalu
+ * mengerjakan sendiri dengan model dan kuotanya sendiri, sehingga hasilnya bisa berupa file/proyek nyata.
+ * Kredit Jorgtech hanya terpakai saat agen dipakai langsung di situs Jorgtech.
  */
 
 const agentIds = agents.map((a) => a.id) as [string, ...string[]];
 const aiTools = tools.filter((t) => t.kind === "ai");
 const toolIds = aiTools.map((t) => t.id) as [string, ...string[]];
-const modelIds = MODELS.map((m) => m.id) as [string, ...string[]];
-
-const modelArg = z
-  .enum(modelIds)
-  .optional()
-  .describe("Model Claude yang dipakai. Kosongkan untuk model bawaan server. Lihat jorgtech_models.");
 
 function reply(text: string, isError = false) {
   return { content: [{ type: "text" as const, text }], ...(isError ? { isError: true } : {}) };
 }
 
-/** Hasil + baris biaya (model, kredit, token) untuk jawaban live. */
-function withCost(g: Generated): string {
-  if (!g.usage) return g.text;
-  const u = g.usage;
-  return `${g.text}\n\n---\nModel: ${modelLabel(u.model)} · ${u.credits} kredit (${u.inputTokens} token masuk, ${u.outputTokens} keluar)`;
+const HOW_TO =
+  "Kerjakan tugas ini SENDIRI sekarang, memakai peran dan pedoman di bawah. Server Jorgtech tidak menjalankan AI untuk tool ini " +
+  "(tidak memakai kredit Jorgtech): hasilnya dibuat olehmu dengan kemampuanmu sendiri. Buat hasil nyata (file, artifact, kode) bila bisa. " +
+  "Jangan memanggil tool Jorgtech lagi untuk tugas yang sama; panggil lagi hanya untuk bagian lain yang butuh agen berbeda.";
+
+/** Brief kerja untuk AI pemanggil: tugas + peran lengkap. */
+function brief(persona: string, heading: string, task: string, note?: string): string {
+  const system = getSystemPrompt(persona, "mcp");
+  if (!system) return "";
+  return [`# Brief kerja: ${heading}`, note ?? "", HOW_TO, `## Tugas\n${task}`, `## Peran & pedoman\n${system}`].filter(Boolean).join("\n\n");
 }
 
-async function run(persona: string, content: string, model: string | undefined, signal: AbortSignal) {
-  try {
-    return reply(withCost(await generateText({ persona, content, model, signal })));
-  } catch (error) {
-    if (error instanceof AiError) return reply(error.message, true);
-    console.error("[mcp]", error);
-    return reply("Terjadi kesalahan di server Jorgtech.", true);
-  }
+function agentHeading(a: Agent) {
+  return `${a.name} — ${a.role}`;
 }
 
 function describeTool(t: ToolDef) {
@@ -61,19 +53,20 @@ function describeTool(t: ToolDef) {
   };
 }
 
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+
 export function createJorgtechMcpServer(): McpServer {
   const server = new McpServer(
-    { name: "jorgtech", version: "1.0.0" },
+    { name: "jorgtech", version: "2.0.0" },
     {
       instructions:
         `${site.name}: tim ${agents.length} agen AI untuk bisnis (pemasaran, iklan, konten, video, desain, pengembangan, keuangan, SDM, ` +
         "penjualan, operasional, properti, kesehatan, asuransi, pelatihan, kuliner, konstruksi, ekspor). " +
         "Untuk tugas bisnis atau kreatif apa pun, panggil jorgtech_kerjakan dengan tugas pengguna: bila pengguna menyebut nama agen " +
-        "(mis. 'pakai Lingga'), isi `agent`; bila tidak, server memilih agen yang paling cocok otomatis. " +
-        "Sampaikan hasilnya apa adanya, termasuk siapa yang mengerjakan dan baris biaya (model dan kredit). " +
-        "Bila hasil berisi satu file HTML lengkap (```html), tampilkan sebagai artifact/pratinjau atau simpan sebagai file .html bila kamu bisa; " +
-        "bila hasil berupa dokumen (diawali # judul), tawarkan menyimpannya sebagai file (.md/.docx/.pdf) bila kamu bisa. " +
-        "Tool lain: jorgtech_list_agents (cari agen), jorgtech_run_tool, jorgtech_campaign, jorgtech_storyboard, jorgtech_models.",
+        "(mis. 'pakai Lingga'), isi `agent`; bila tidak, server memilih agen yang paling cocok. Tool ini mengembalikan BRIEF KERJA " +
+        "(peran, skill, format hasil), bukan jawaban jadi: kamu yang mengerjakan tugasnya sendiri dengan peran itu, dan sebisa mungkin " +
+        "menghasilkan file/artifact/proyek nyata. Server Jorgtech tidak memakai kredit untuk ini. " +
+        "Tool lain: jorgtech_list_agents (cari agen), jorgtech_ask_agent (brief agen tertentu), jorgtech_run_tool, jorgtech_campaign, jorgtech_storyboard.",
     },
   );
 
@@ -82,7 +75,7 @@ export function createJorgtechMcpServer(): McpServer {
     server.registerPrompt(
       a.id,
       {
-        title: `${a.name} — ${a.role}`,
+        title: agentHeading(a),
         description: a.description,
         argsSchema: { tugas: z.string().describe(`Tugas untuk ${a.name}, mis. "${a.starters[0]}"`) },
       },
@@ -90,12 +83,7 @@ export function createJorgtechMcpServer(): McpServer {
         messages: [
           {
             role: "user" as const,
-            content: {
-              type: "text" as const,
-              text:
-                `Panggil tool jorgtech_ask_agent dengan agent "${a.id}" untuk tugas berikut, lengkapi message dengan konteks penting ` +
-                `dari percakapan ini, lalu sampaikan hasil ${a.name} apa adanya (termasuk baris biaya).\n\nTugas: ${tugas}`,
-            },
+            content: { type: "text" as const, text: brief(`agent:${a.id}`, agentHeading(a), tugas) },
           },
         ],
       }),
@@ -113,7 +101,7 @@ export function createJorgtechMcpServer(): McpServer {
         query: z.string().trim().max(100).optional().describe("Kata kunci: nama, peran, atau keahlian."),
         category: z.string().trim().max(60).optional().describe("Kategori, mis. Iklan, Video, Keuangan, SDM, Kesehatan."),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     async ({ query, category }) => {
       const q = query?.toLowerCase();
@@ -147,60 +135,61 @@ export function createJorgtechMcpServer(): McpServer {
     {
       title: "Kerjakan tugas dengan tim AI",
       description:
-        "Serahkan tugas bisnis atau kreatif ke tim AI Jorgtech. Bila pengguna menyebut agen (nama atau id, mis. 'Lingga'), isi `agent`. " +
-        "Bila tidak, kosongkan `agent`: server memilih agen paling cocok dari kata kunci tugas (mis. landing page → Pembuat Landing Page, " +
-        "iklan Meta → Media Buyer Meta Ads, gaji karyawan → Spesialis Payroll). Hasil menyebut siapa yang mengerjakan dan biayanya.",
+        "Pilih agen Jorgtech yang tepat untuk tugas bisnis/kreatif dan kembalikan brief kerjanya (peran, skill, format hasil). " +
+        "Bila pengguna menyebut agen (nama atau id, mis. 'Lingga'), isi `agent`; bila tidak, agen dipilih dari kata kunci tugas " +
+        "(mis. landing page → Pembuat Landing Page, iklan Meta → Media Buyer Meta Ads). Setelah itu KAMU yang mengerjakan tugasnya " +
+        "dengan brief tersebut dan membuat hasil nyata (file, artifact, kode). Tidak memakai kredit Jorgtech.",
       inputSchema: {
         tugas: z.string().trim().min(1).max(12_000).describe("Tugas lengkap dari pengguna beserta konteks pentingnya."),
         agent: z.string().trim().max(60).optional().describe("Nama atau id agen bila pengguna menyebutnya. Kosongkan untuk dipilih otomatis."),
-        model: modelArg,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: READ_ONLY,
     },
-    async ({ tugas, agent: requested, model }, extra) => {
+    async ({ tugas, agent: requested }) => {
       let chosen = requested ? findAgent(requested) : undefined;
       if (requested && !chosen) {
         return reply(`Agen "${requested}" tidak ditemukan. Pakai jorgtech_list_agents untuk mencari nama yang benar, atau kosongkan agent.`, true);
       }
       let note: string;
       if (chosen) {
-        note = `Dikerjakan oleh **${chosen.name}** (${chosen.role}), sesuai permintaan.`;
+        note = `Agen: **${chosen.name}** (${chosen.role}), sesuai permintaan pengguna.`;
       } else {
         const route = routeAgent(tugas);
         chosen = route.agent;
         const alt = route.alternatives.length ? ` Alternatif: ${route.alternatives.map((a) => `${a.name} (${a.role})`).join(", ")}.` : "";
         note = route.explicit
-          ? `Dikerjakan oleh **${chosen.name}** (${chosen.role}), disebut di tugas.`
-          : `Dikerjakan oleh **${chosen.name}** (${chosen.role}), dipilih otomatis karena: ${route.reasons.join(", ")}.${alt}`;
+          ? `Agen: **${chosen.name}** (${chosen.role}), disebut di tugas.`
+          : `Agen: **${chosen.name}** (${chosen.role}), dipilih otomatis karena: ${route.reasons.join(", ")}.${alt}`;
       }
-      const result = await run(`agent:${chosen.id}`, tugas, model, extra.signal);
-      return result.isError ? result : reply(`${note}\n\n${result.content[0].text}`);
+      return reply(brief(`agent:${chosen.id}`, agentHeading(chosen), tugas, `${note} Sebutkan ke pengguna bahwa tugas ini dikerjakan sebagai ${chosen.name}.`));
     },
   );
 
   server.registerTool(
     "jorgtech_ask_agent",
     {
-      title: "Beri tugas ke agen AI",
+      title: "Brief agen tertentu",
       description:
-        "Memberi satu tugas atau pertanyaan ke satu anggota Tim AI (mis. rani untuk riset pasar, kiki untuk konten, iko untuk iklan) " +
-        "dan mengembalikan jawabannya. Memakai kuota Claude milik server.",
+        "Mengembalikan brief kerja satu anggota Tim AI (mis. rani untuk riset pasar, kiki untuk konten, iko untuk iklan) untuk tugas yang " +
+        "diberikan. Kamu yang mengerjakan tugasnya dengan peran itu. Tidak memakai kredit Jorgtech.",
       inputSchema: {
         agent: z.enum(agentIds).describe("Id agen dari jorgtech_list_agents, mis. rani, kiki, iko."),
-        message: z.string().trim().min(1).max(12_000).describe("Tugas atau pertanyaan untuk agen, dalam bahasa Indonesia atau bahasa lain."),
-        model: modelArg,
+        message: z.string().trim().min(1).max(12_000).describe("Tugas atau pertanyaan untuk agen."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: READ_ONLY,
     },
-    async ({ agent, message, model }, extra) => run(`agent:${agent}`, message, model, extra.signal),
+    async ({ agent, message }) => {
+      const a = agents.find((x) => x.id === agent)!;
+      return reply(brief(`agent:${a.id}`, agentHeading(a), message));
+    },
   );
 
   server.registerTool(
     "jorgtech_list_tools",
     {
       title: "Daftar alat cepat",
-      description: "Daftar alat cepat berbasis AI (caption, deskripsi produk, hook iklan, dst.) beserta kolom isian yang dibutuhkan.",
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      description: "Daftar alat cepat (caption, deskripsi produk, hook iklan, dst.) beserta kolom isian yang dibutuhkan.",
+      annotations: READ_ONLY,
     },
     async () => reply(JSON.stringify(aiTools.map(describeTool), null, 2)),
   );
@@ -208,18 +197,17 @@ export function createJorgtechMcpServer(): McpServer {
   server.registerTool(
     "jorgtech_run_tool",
     {
-      title: "Jalankan alat cepat",
+      title: "Alat cepat",
       description:
-        "Menjalankan satu alat cepat berbasis AI. Isi `inputs` dengan nama kolom dari jorgtech_list_tools, " +
-        'mis. {"produk": "Sambal roa botol 200gr", "gaya": "Santai"}.',
+        "Mengembalikan instruksi satu alat cepat beserta isian pengguna; kamu yang membuat hasilnya. Isi `inputs` dengan nama kolom " +
+        'dari jorgtech_list_tools, mis. {"produk": "Sambal roa botol 200gr", "gaya": "Santai"}. Tidak memakai kredit Jorgtech.',
       inputSchema: {
         tool: z.enum(toolIds).describe("Id alat dari jorgtech_list_tools."),
         inputs: z.record(z.string(), z.string()).describe("Nilai tiap kolom, kuncinya nama kolom."),
-        model: modelArg,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: READ_ONLY,
     },
-    async ({ tool, inputs, model }, extra) => {
+    async ({ tool, inputs }) => {
       const def = aiTools.find((t) => t.id === tool);
       if (!def) return reply("Alat tidak dikenal.", true);
 
@@ -234,7 +222,7 @@ export function createJorgtechMcpServer(): McpServer {
       if (missing.length) return reply(`Kolom wajib belum diisi: ${missing.join(", ")}.`, true);
 
       const content = def.fields.map((f) => `${f.label}: ${values[f.name]}`).join("\n");
-      return run(`tool:${tool}`, content, model, extra.signal);
+      return reply(brief(`tool:${tool}`, def.name, content));
     },
   );
 
@@ -242,29 +230,31 @@ export function createJorgtechMcpServer(): McpServer {
     "jorgtech_campaign",
     {
       title: "Rencana kampanye pemasaran",
-      description: "Menyusun rencana kampanye dari brief: ide besar, audiens, hook, copy iklan, dan kalender konten.",
+      description:
+        "Brief Studio Kampanye: kamu menyusun rencana kampanye dari brief (ide besar, audiens, hook, copy iklan, kalender konten) dan " +
+        "menyimpannya sebagai dokumen. Tidak memakai kredit Jorgtech.",
       inputSchema: {
         product: z.string().trim().min(1).max(2000).describe("Produk atau bisnis yang dipromosikan."),
         audience: z.string().trim().max(1000).optional().describe("Target audiens. Kosongkan agar dipilihkan yang paling cocok."),
         goal: z.string().trim().max(100).default("Penjualan").describe("Tujuan: Penjualan, Awareness, Leads, atau Launching produk."),
         budget: z.string().trim().max(50).default("3.000.000").describe("Budget dalam rupiah, mis. 3.000.000."),
         channels: z.array(z.string().trim().max(50)).max(8).default(["Instagram", "TikTok"]).describe("Kanal, mis. Instagram, TikTok, WhatsApp."),
-        model: modelArg,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: READ_ONLY,
     },
-    async ({ product, audience, goal, budget, channels, model }, extra) =>
-      run(
-        "studio:marketing",
-        [
-          `Produk/bisnis: ${product}`,
-          `Target audiens: ${audience || "(tentukan yang paling cocok)"}`,
-          `Tujuan kampanye: ${goal}`,
-          `Budget: Rp ${budget}`,
-          `Kanal: ${channels.join(", ") || "(sarankan)"}`,
-        ].join("\n"),
-        model,
-        extra.signal,
+    async ({ product, audience, goal, budget, channels }) =>
+      reply(
+        brief(
+          "studio:marketing",
+          "Studio Kampanye",
+          [
+            `Produk/bisnis: ${product}`,
+            `Target audiens: ${audience || "(tentukan yang paling cocok)"}`,
+            `Tujuan kampanye: ${goal}`,
+            `Budget: Rp ${budget}`,
+            `Kanal: ${channels.join(", ") || "(sarankan)"}`,
+          ].join("\n"),
+        ),
       ),
   );
 
@@ -272,49 +262,19 @@ export function createJorgtechMcpServer(): McpServer {
     "jorgtech_storyboard",
     {
       title: "Storyboard video",
-      description: "Menyusun storyboard 6 shot (visual, kamera, durasi, suara) dari satu logline.",
+      description:
+        "Brief Studio Sinema: kamu menyusun storyboard 6 shot (visual, kamera, durasi, suara) dari satu logline, lalu membuat gambar/video " +
+        "bila punya tool-nya. Tidak memakai kredit Jorgtech.",
       inputSchema: {
         logline: z.string().trim().min(1).max(2000).describe("Ide cerita dalam satu atau dua kalimat."),
         genre: z.string().trim().max(60).default("Iklan produk").describe("Iklan produk, Drama, Aksi, Dokumenter, Horor, atau Komedi."),
         mood: z.string().trim().max(60).default("Hangat").describe("Hangat, Misterius, Energik, Melankolis, atau Epik."),
         format: z.string().trim().max(60).default("Sinema 2.39:1").describe("Sinema 2.39:1, Landscape 16:9, atau Vertikal 9:16."),
-        model: modelArg,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: READ_ONLY,
     },
-    async ({ logline, genre, mood, format, model }, extra) =>
-      run("studio:cinema", `Logline: ${logline}\nGenre: ${genre}\nMood: ${mood}\nFormat: ${format}`, model, extra.signal),
-  );
-
-  server.registerTool(
-    "jorgtech_models",
-    {
-      title: "Model dan biaya",
-      description:
-        "Daftar model Claude yang bisa dipilih beserta harga API dan perkiraan kredit per jawaban, model bawaan server, " +
-        "dan apakah server memakai Claude sungguhan (live) atau jawaban contoh (demo). 1 kredit = Rp100.",
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    },
-    async () =>
-      reply(
-        JSON.stringify(
-          {
-            mode: hasAiCredentials() ? "live" : "demo",
-            defaultModel: aiModel(),
-            note: "Perkiraan untuk jawaban ±1.200 token masuk dan 1.500 token keluar. Biaya sebenarnya ada di akhir tiap hasil.",
-            models: MODELS.map((m) => ({
-              id: m.id,
-              label: m.label,
-              tagline: m.tagline,
-              inputUsdPerMTok: m.inputPerMTok,
-              outputUsdPerMTok: m.outputPerMTok,
-              approxCreditsPerAnswer: estimateCredits(m.id),
-            })),
-          },
-          null,
-          2,
-        ),
-      ),
+    async ({ logline, genre, mood, format }) =>
+      reply(brief("studio:cinema", "Studio Sinema", `Logline: ${logline}\nGenre: ${genre}\nMood: ${mood}\nFormat: ${format}`)),
   );
 
   return server;

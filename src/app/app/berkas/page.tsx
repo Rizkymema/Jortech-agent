@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/app/page-header";
 import { KEYS, usePersistentState } from "@/lib/store";
-import { SEED_FILES, type DriveFile, type DriveKind } from "@/lib/drive";
+import { NO_FILES, type DriveFile, type DriveKind } from "@/lib/drive";
 import { useProjects } from "@/lib/use-projects";
 import { cn, createId, formatBytes, formatDate } from "@/lib/utils";
 
@@ -27,7 +27,7 @@ type Kind = DriveKind;
 
 const QUOTA = 5 * 1024 ** 3;
 const PREVIEW_LIMIT = 350 * 1024;
-const SEED = SEED_FILES;
+const SEED = NO_FILES;
 
 const FOLDERS: { id: "semua" | Kind; label: string; icon: LucideIcon }[] = [
   { id: "semua", label: "Semua file", icon: FolderOpen },

@@ -9,7 +9,8 @@ import { WorkspaceSwitcher } from "./workspace-switcher";
 import { Notifications } from "./notifications";
 import { CommandPalette } from "./command-palette";
 import { accountNav, isActive, mainNav, titleFor, type NavItem } from "@/lib/nav";
-import { KEYS, NO_USER, START_CREDITS, usePersistentState, type User } from "@/lib/store";
+import { KEYS, NO_USER, cleanDemoData, usePersistentState, type User } from "@/lib/store";
+import { useUsage } from "@/lib/use-usage";
 import { cn, initials } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
+  // Sekali saja: buang data contoh versi demo yang masih tersimpan di browser.
+  useEffect(() => cleanDemoData(), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -132,17 +136,14 @@ function SidebarContent({
       <Link
         href="/app/langganan"
         onClick={onNavigate}
-        title="Klik untuk isi ulang kredit"
+        title="Lihat rincian pemakaian Claude"
         className="mx-3 block rounded-lg border border-white/[0.08] px-3 py-2 transition hover:bg-white/[0.04]"
       >
         <div className="flex items-center justify-between text-[12.5px]">
           <span className="flex items-center gap-1.5 text-muted">
-            <Coins className="size-3.5 text-amber" /> Kredit
+            <Coins className="size-3.5 text-amber" /> Terpakai bulan ini
           </span>
-          <CreditBalance />
-        </div>
-        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
-          <CreditBar />
+          <CreditsUsed />
         </div>
       </Link>
 
@@ -236,13 +237,7 @@ function UserCard() {
   );
 }
 
-function CreditBalance() {
-  const [credits] = usePersistentState<number>(KEYS.credits, START_CREDITS);
-  return <span className="text-soft">{credits.toLocaleString("id-ID")}</span>;
-}
-
-function CreditBar() {
-  const [credits] = usePersistentState<number>(KEYS.credits, START_CREDITS);
-  const pct = Math.max(4, Math.min(100, (credits / 2000) * 100));
-  return <div className="h-full rounded-full bg-amber/80" style={{ width: `${pct}%` }} />;
+function CreditsUsed() {
+  const { status, usage } = useUsage();
+  return <span className="tabular-nums text-soft">{status === "loading" && !usage ? "…" : (usage?.totals.credits ?? 0).toLocaleString("id-ID")}</span>;
 }

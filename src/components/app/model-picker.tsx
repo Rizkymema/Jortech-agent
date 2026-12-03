@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Coins, Sparkles } from "lucide-react";
 import { useAiInfo } from "@/lib/ai-client";
 import { DEFAULT_MODEL_ID, MODELS, TYPICAL_TOKENS, estimateCredits, getModel, modelLabel } from "@/lib/models";
-import { KEYS, START_CREDITS, usePersistentState } from "@/lib/store";
+import { KEYS, usePersistentState } from "@/lib/store";
+import { useCreditsUsed } from "@/lib/use-usage";
 import { cn } from "@/lib/utils";
 
 /** Id model yang dipakai sekarang: pilihan pengguna, atau bawaan server (ANTHROPIC_MODEL). */
@@ -18,7 +19,7 @@ export function useActiveModelId(): string {
 /** Pemilih model Claude untuk bilah atas, lengkap dengan perkiraan biaya dan sisa kredit. */
 export function ModelPicker({ compact = false, placement = "down" }: { compact?: boolean; placement?: "down" | "up" }) {
   const [, setSelected] = usePersistentState<string>(KEYS.model, "");
-  const [credits] = usePersistentState<number>(KEYS.credits, START_CREDITS);
+  const creditsUsed = useCreditsUsed();
   const info = useAiInfo();
   const activeId = useActiveModelId();
   const [open, setOpen] = useState(false);
@@ -94,10 +95,10 @@ export function ModelPicker({ compact = false, placement = "down" }: { compact?:
           <div className="mt-1 space-y-1.5 border-t border-white/[0.06] px-2.5 pb-1.5 pt-2.5 text-[12px] text-muted">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-soft">
-                <Coins className="size-3.5 text-amber" /> Sisa {credits.toLocaleString("id-ID")} kredit
+                <Coins className="size-3.5 text-amber" /> {creditsUsed.toLocaleString("id-ID")} kredit terpakai bulan ini
               </span>
               <Link href="/app/langganan" onClick={() => setOpen(false)} className="text-sky hover:underline">
-                Isi ulang
+                Rincian
               </Link>
             </div>
             <p className="text-[11.5px] leading-snug">

@@ -29,7 +29,7 @@ export const mainNav: NavItem[] = [
 export const studioNav: NavItem[] = creativeStudios.map((s) => ({ href: s.href, label: s.name, icon: s.icon }));
 
 export const accountNav: NavItem[] = [
-  { href: "/app/langganan", label: "Langganan", icon: CreditCard },
+  { href: "/app/langganan", label: "Pemakaian", icon: CreditCard },
   { href: "/app/akun", label: "Akun & keamanan", icon: KeyRound },
 ];
 

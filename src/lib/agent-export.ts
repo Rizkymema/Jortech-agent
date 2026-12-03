@@ -1,9 +1,9 @@
 import type { Agent } from "./data";
 
 /**
- * "Rekrut" agen = memasang skill pemanggil di Claude (atau AI lain). Skill ini TIDAK berisi otak agen:
- * ia hanya menyuruh Claude memanggil tool MCP `jorgtech_ask_agent`, jadi agen tetap berjalan di server Jorgtech
- * (kunci Claude, model, dan kredit milik server; prompt agen tidak ikut tersebar).
+ * "Rekrut" agen = memasang skill di Claude (atau AI lain). Skill mengambil brief kerja agen dari server MCP Jorgtech
+ * (`jorgtech_ask_agent`), lalu AI itu sendiri yang mengerjakan tugasnya dengan model dan kuotanya sendiri:
+ * kredit Jorgtech tidak terpakai, dan hasilnya bisa berupa file/proyek nyata.
  * Format mengikuti Agent Skills: folder <nama>/SKILL.md dengan frontmatter `name` dan `description`.
  */
 
@@ -23,7 +23,7 @@ const lowerFirst = (text: string) => (/^[A-Z][A-Z]/.test(text) ? text : text.cha
 /** Deskripsi frontmatter: apa yang dikerjakan dan kapan dipakai (maks 1024 karakter). */
 function skillDescription(agent: Agent): string {
   const text =
-    `${agent.name}, ${agent.role} dari tim AI Jorgtech (dijalankan lewat server MCP jorgtech). ${agent.description} ` +
+    `${agent.name}, ${agent.role} dari tim AI Jorgtech (brief kerja dari server MCP jorgtech). ${agent.description} ` +
     `Pakai saat pengguna memanggil ${agent.name}, atau meminta bantuan seputar ${agent.skills.map(lowerFirst).join(", ")}; ` +
     `misalnya: "${agent.starters[0]}".`;
   return text.length > 1024 ? `${text.slice(0, 1021)}...` : text;
@@ -51,7 +51,7 @@ description: ${yaml(description.length > 1024 ? `${description.slice(0, 1021)}..
 
 # Tim AI Jorgtech
 
-Jorgtech punya ${agentCount} agen spesialis (${categories.join(", ")}). Mereka berjalan di server Jorgtech dan dipanggil lewat server MCP \`jorgtech\`.
+Jorgtech punya ${agentCount} agen spesialis (${categories.join(", ")}). Server MCP \`jorgtech\` memberi brief kerja tiap agen (peran, skill, format hasil); kamu yang mengerjakan tugasnya dengan kemampuanmu sendiri. Kredit Jorgtech tidak terpakai.
 
 ## Cara bekerja
 
@@ -59,10 +59,8 @@ Jorgtech punya ${agentCount} agen spesialis (${categories.join(", ")}). Mereka b
 2. Panggil tool \`jorgtech_kerjakan\` dengan:
    - \`tugas\`: tugas lengkap tadi
    - \`agent\`: isi hanya bila pengguna menyebut agen (mis. "pakai Lingga" → \`"Lingga"\`). Bila tidak disebut, kosongkan: server memilih agen paling cocok sesuai kata kunci tugas.
-   - \`model\` (opsional): hanya bila pengguna meminta model tertentu.
-3. Sampaikan hasilnya apa adanya, termasuk baris "Dikerjakan oleh …" dan baris biaya (model dan kredit). Boleh merapikan format, jangan mengubah isi.
-   Bila hasil berisi satu file HTML lengkap (blok html), tampilkan sebagai artifact/pratinjau atau simpan sebagai file .html bila bisa. Bila berupa dokumen (diawali # judul), tawarkan menyimpannya sebagai file .md/.docx/.pdf.
-4. Tugas besar berisi beberapa bagian (mis. landing page + iklan + caption): pecah dan panggil \`jorgtech_kerjakan\` untuk tiap bagian supaya tiap bagian ditangani spesialisnya.
+3. Tool mengembalikan brief kerja. Kerjakan tugasnya SENDIRI sebagai agen tersebut, ikuti pedomannya, dan buat hasil nyata: file HTML/proyek untuk website, file dokumen (.docx/.pdf/.md), tabel (.xlsx/.csv), kode, atau artifact. Sebutkan ke pengguna agen mana yang dipakai.
+4. Tugas besar berisi beberapa bagian (mis. landing page + iklan + caption): panggil \`jorgtech_kerjakan\` untuk tiap bagian supaya tiap bagian memakai brief spesialisnya.
 5. Untuk mencari agen tertentu, pakai \`jorgtech_list_agents\` dengan \`query\` atau \`category\`.
 
 ## Jika server MCP jorgtech belum tersambung
@@ -86,22 +84,20 @@ description: ${yaml(skillDescription(agent))}
 
 # ${agent.name} — ${agent.role}
 
-${agent.name} adalah agen AI di Jorgtech. Agen ini berjalan di server Jorgtech dan dipanggil lewat server MCP \`jorgtech\`.
+${agent.name} adalah agen AI Jorgtech. Server MCP \`jorgtech\` memberi brief kerja ${agent.name} (peran, skill, format hasil); kamu yang mengerjakan tugasnya sebagai ${agent.name} dengan kemampuanmu sendiri. Kredit Jorgtech tidak terpakai.
 
 ## Cara bekerja
 
-1. Ambil tugas dari permintaan pengguna. Lengkapi dengan konteks penting dari percakapan (produk, target, angka, batasan) agar ${agent.name} bisa langsung bekerja.
+1. Ambil tugas dari permintaan pengguna. Lengkapi dengan konteks penting dari percakapan (produk, target, angka, batasan).
 2. Panggil tool \`jorgtech_ask_agent\` dari server MCP \`jorgtech\` dengan:
    - \`agent\`: \`"${agent.id}"\`
    - \`message\`: tugas lengkap tadi
-   - \`model\` (opsional): hanya bila pengguna meminta model tertentu; lihat \`jorgtech_models\`.
-3. Sampaikan hasil dari ${agent.name} kepada pengguna apa adanya, termasuk baris biaya (model dan kredit) di akhir. Boleh merapikan format, jangan mengubah isi.
-   Bila hasil berisi satu file HTML lengkap (blok html), tampilkan sebagai artifact/pratinjau atau simpan sebagai file .html bila bisa. Bila berupa dokumen (diawali # judul), tawarkan menyimpannya sebagai file .md/.docx/.pdf.
-4. Untuk revisi, panggil lagi \`jorgtech_ask_agent\` dengan hasil sebelumnya dan permintaan perubahannya di \`message\`.
+3. Kerjakan tugasnya SENDIRI sebagai ${agent.name}, mengikuti brief yang dikembalikan, dan buat hasil nyata: file HTML/proyek untuk website, file dokumen (.docx/.pdf/.md), tabel (.xlsx/.csv), kode, atau artifact.
+4. Untuk revisi, lanjutkan sendiri dengan peran yang sama; tidak perlu memanggil tool lagi kecuali tugasnya berubah total.
 
 ## Jika server MCP jorgtech belum tersambung
 
-Jangan mengerjakan tugas ini sendiri. Beri tahu pengguna bahwa ${agent.name} perlu server MCP Jorgtech, lalu arahkan ke ${origin}/app/integrasi untuk menyambungkannya (endpoint: ${origin}/api/mcp, header \`Authorization: Bearer <MCP_API_KEY>\`).
+Kerjakan tetap sebagai ${agent.name} (${agent.role}) dengan keahlian: ${agent.skills.join(", ")}. Sarankan pengguna menyambungkan server MCP di ${origin}/app/integrasi (endpoint: ${origin}/api/mcp) agar brief dan skill lengkap agen ikut terpakai.
 
 ## Contoh permintaan
 

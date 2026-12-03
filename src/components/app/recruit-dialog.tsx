@@ -60,8 +60,8 @@ export function RecruitDialog({ agent, open, onClose }: { agent: Agent; open: bo
           <div className="min-w-0 flex-1">
             <div className="text-[18px] text-white">Rekrut {agent.name}</div>
             <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
-              Pasang {agent.name} sebagai skill di Claude atau AI lain. Agen tetap bekerja di server Jorgtech lewat MCP, jadi
-              model dan kredit mengikuti akunmu.
+              Pasang {agent.name} sebagai skill di Claude atau AI lain. Brief dan skill agen diambil dari server Jorgtech lewat MCP,
+              lalu AI-mu yang mengerjakan: kredit Jorgtech tidak terpakai.
             </p>
           </div>
           <button onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white" aria-label="Tutup">

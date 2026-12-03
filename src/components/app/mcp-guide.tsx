@@ -9,23 +9,19 @@ const GROUPS: { name: string; tools: [string, string][] }[] = [
   {
     name: "Tim AI",
     tools: [
-      ["jorgtech_kerjakan", "Serahkan tugas apa saja; agen dipilih otomatis, atau sebut namanya (mis. 'pakai Lingga')"],
+      ["jorgtech_kerjakan", "Pilih agen yang cocok (atau sebut namanya) dan ambil brief kerjanya; AI-mu yang mengerjakan"],
       ["jorgtech_list_agents", "Cari agen berdasarkan kata kunci atau kategori"],
-      ["jorgtech_ask_agent", "Memberi tugas ke satu agen tertentu dengan id-nya"],
+      ["jorgtech_ask_agent", "Brief kerja satu agen tertentu dengan id-nya"],
     ],
   },
   {
     name: "Alat & studio",
     tools: [
       ["jorgtech_list_tools", "Daftar alat cepat beserta kolom isiannya"],
-      ["jorgtech_run_tool", "Menjalankan alat cepat: caption, deskripsi produk, hook iklan, dst."],
-      ["jorgtech_campaign", "Menyusun rencana kampanye dari brief"],
-      ["jorgtech_storyboard", "Menyusun storyboard 6 shot dari satu logline"],
+      ["jorgtech_run_tool", "Instruksi alat cepat: caption, deskripsi produk, hook iklan, dst."],
+      ["jorgtech_campaign", "Brief Studio Kampanye untuk rencana kampanye"],
+      ["jorgtech_storyboard", "Brief Studio Sinema untuk storyboard 6 shot"],
     ],
-  },
-  {
-    name: "Info",
-    tools: [["jorgtech_models", "Model Claude yang bisa dipilih, harga, dan perkiraan kredit per jawaban"]],
   },
 ];
 
@@ -174,8 +170,8 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
           })}
         </div>
         <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
-          Proyek, berkas, dan saldo kredit tersimpan di browser, jadi belum bisa diakses lewat MCP. Biaya (model dan kredit) dilaporkan di
-          akhir setiap hasil.
+          Lewat MCP, Jorgtech hanya memberi brief agen dan skill. Claude/AI-mu yang mengerjakan dan membuat filenya, memakai kuota AI-mu
+          sendiri: kredit Jorgtech tidak terpakai.
         </p>
       </section>
     </div>

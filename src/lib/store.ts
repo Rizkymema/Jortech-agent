@@ -112,20 +112,7 @@ export const NO_WORKSPACES: Workspace[] = [];
 export const EMPTY_STRING = "";
 export const NO_STRINGS: string[] = [];
 
-/** Saldo kredit awal (versi demo). */
-export const START_CREDITS = 1160;
-
 /* ---------- Akses di luar komponen (dipakai ai-client) ---------- */
-
-export function readCredits(): number {
-  return read<number>(KEYS.credits, START_CREDITS);
-}
-
-/** Potong saldo setelah jawaban Claude selesai. Saldo tidak pernah di bawah nol. */
-export function spendCredits(amount: number) {
-  if (!Number.isFinite(amount) || amount <= 0) return;
-  write(KEYS.credits, Math.max(0, readCredits() - Math.ceil(amount)));
-}
 
 /** Model pilihan pengguna; string kosong berarti pakai bawaan server. */
 export function readSelectedModel(): string {
@@ -134,3 +121,27 @@ export function readSelectedModel(): string {
 
 export type Transaction = { id: string; date: string; label: string; amount: number; credits: number; status: "Berhasil" | "Menunggu" };
 export const NO_TRANSACTIONS: Transaction[] = [];
+
+/**
+ * Hapus sekali data contoh dari versi demo yang masih tersimpan di browser:
+ * berkas & proyek contoh, saldo kredit palsu, transaksi/voucher/paket palsu, dan tanda baca kabar lama.
+ */
+export function cleanDemoData() {
+  if (typeof window === "undefined") return;
+  const FLAG = "jt:clean-demo-v1";
+  try {
+    if (window.localStorage.getItem(FLAG)) return;
+    const files = read<{ id: string }[]>(KEYS.drive, []);
+    if (Array.isArray(files)) write(KEYS.drive, files.filter((f) => !/^seed\d+$/.test(f.id)));
+    const projects = read<{ id: string }[]>(KEYS.projects, []);
+    if (Array.isArray(projects)) write(KEYS.projects, projects.filter((p) => p.id !== "proj_sambal"));
+    for (const key of [KEYS.credits, KEYS.transactions, KEYS.plan, KEYS.readNews, "jt:vouchers", KEYS.connectors]) {
+      window.localStorage.removeItem(key);
+      cache.delete(key);
+      listeners.get(key)?.forEach((l) => l());
+    }
+    window.localStorage.setItem(FLAG, "1");
+  } catch {
+    // penyimpanan diblokir: abaikan
+  }
+}

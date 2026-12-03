@@ -1,9 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { after } from "next/server";
 import { demoReply, getSystemPrompt } from "@/lib/personas";
 import { hasAiCredentials, rateLimitPerMinute, resolveModel } from "@/lib/ai-config";
 import { claudeParams, describeError } from "@/lib/ai-server";
 import { creditsFor, getModel } from "@/lib/models";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { recordUsage, sourceOf, type UsageEvent } from "@/lib/usage";
 
 /** Streaming butuh waktu; batas ini dibaca hosting (mis. Vercel) sebagai durasi maksimum fungsi. */
 export const maxDuration = 300;
@@ -97,6 +99,14 @@ export async function POST(request: Request) {
     return Response.json({ error: message }, { status });
   }
 
+  // Pemakaian dicatat di server setelah balasan selesai terkirim (tidak memperlambat jawaban).
+  let usageDone: (u: Omit<UsageEvent, "at"> | null) => void = () => {};
+  const usagePromise = new Promise<Omit<UsageEvent, "at"> | null>((resolve) => (usageDone = resolve));
+  after(async () => {
+    const usage = await usagePromise;
+    if (usage) await recordUsage(usage);
+  });
+
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const push = (text: string) => {
@@ -133,18 +143,21 @@ export async function POST(request: Request) {
         const usage = final.usage;
         const inputTokens = usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
         const answeredBy = getModel(final.model) ? final.model : model;
+        const credits = creditsFor(answeredBy, inputTokens, usage.output_tokens);
+        usageDone({ source: sourceOf(persona), persona, model: answeredBy, inputTokens, outputTokens: usage.output_tokens, credits });
         push(
           `\u0000${JSON.stringify({
             model: answeredBy,
             inputTokens,
             outputTokens: usage.output_tokens,
-            credits: creditsFor(answeredBy, inputTokens, usage.output_tokens),
+            credits,
           })}`,
         );
       } catch (error) {
         // Galat di tengah aliran: status HTTP sudah terkirim, jadi sampaikan sebagai teks.
         if (!request.signal.aborted) push(`\n\n**${describeError(error, model).message}**`);
       } finally {
+        usageDone(null); // tanpa efek bila pemakaian sudah dicatat di atas
         try {
           controller.close();
         } catch {

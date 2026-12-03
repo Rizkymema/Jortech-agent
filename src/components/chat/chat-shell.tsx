@@ -10,7 +10,8 @@ import { Logo } from "@/components/ui/logo";
 import type { ChatMessage } from "@/lib/ai-client";
 import { stripPlan } from "@/lib/artifacts";
 import { agents, type Agent } from "@/lib/data";
-import { KEYS, NO_USER, START_CREDITS, usePersistentState, type User } from "@/lib/store";
+import { KEYS, NO_USER, cleanDemoData, usePersistentState, type User } from "@/lib/store";
+import { useCreditsUsed } from "@/lib/use-usage";
 import { cn } from "@/lib/utils";
 
 type Filter = "semua" | "direkrut" | "riwayat";
@@ -32,7 +33,8 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
   const activeId = pathname.startsWith("/chat/") ? pathname.split("/")[2] : null;
   const recruited = useRecruited();
   const [user] = usePersistentState<User | null>(KEYS.user, NO_USER);
-  const [credits] = usePersistentState<number>(KEYS.credits, START_CREDITS);
+  const creditsUsed = useCreditsUsed();
+  useEffect(() => cleanDemoData(), []);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("semua");
   const [category, setCategory] = useState(categories[0]);
@@ -88,8 +90,8 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
         <div className="space-y-3 border-b border-white/[0.06] p-4">
           <div className="flex items-center justify-between text-[13px]">
             <span className="truncate text-white">{user?.name ?? "Tamu"}</span>
-            <Link href="/app/langganan" className="flex items-center gap-1.5 text-muted hover:text-white">
-              <Coins className="size-3.5 text-amber" /> {credits.toLocaleString("id-ID")} kredit
+            <Link href="/app/langganan" className="flex items-center gap-1.5 text-muted hover:text-white" title="Kredit terpakai bulan ini">
+              <Coins className="size-3.5 text-amber" /> {creditsUsed.toLocaleString("id-ID")} kredit bulan ini
             </Link>
           </div>
           <div className="relative">

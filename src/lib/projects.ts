@@ -46,32 +46,8 @@ export function emptyCs(): Project["cs"] {
   };
 }
 
-export const SEED_PROJECTS: Project[] = [
-  {
-    id: "proj_sambal",
-    name: "Peluncuran Sambal Roa",
-    description: "Kampanye peluncuran produk sambal roa botol 200gr untuk marketplace dan Instagram.",
-    category: "Pemasaran",
-    color: PROJECT_COLORS[1],
-    dueDate: "2026-12-20",
-    status: "Berjalan",
-    createdAt: "2026-11-20T08:00:00Z",
-    hired: ["kiki", "iko", "sari", "bima"],
-    tasks: [
-      { id: "t1", title: "Riset harga kompetitor sambal botol", status: "selesai", agentId: "rani" },
-      { id: "t2", title: "5 variasi caption launching", status: "selesai", agentId: "kiki" },
-      { id: "t3", title: "Struktur iklan Meta budget 100rb/hari", status: "proses", agentId: "iko" },
-      { id: "t4", title: "Template balasan chat pembeli", status: "proses", agentId: "sari" },
-      { id: "t5", title: "Kalender konten 2 minggu", status: "antre", agentId: "bima" },
-    ],
-    artifacts: [
-      { id: "a1", title: "Landing page promo launching", kind: "Halaman", published: true },
-      { id: "a2", title: "Brief kampanye", kind: "Dokumen", published: false },
-    ],
-    members: [],
-    cs: emptyCs(),
-  },
-];
+/** Proyek awal: kosong. Proyek dibuat sendiri oleh pengguna. */
+export const NO_PROJECTS: Project[] = [];
 
 export function progressOf(p: Project) {
   if (!p.tasks.length) return 0;

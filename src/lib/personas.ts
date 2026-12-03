@@ -28,6 +28,22 @@ ${FENCE}
 - Untuk dokumen (proposal, laporan, SOP, surat, kontrak, rencana bisnis): mulai dengan judul "# Judul Dokumen", susun dengan ## dan ###, pakai tabel bila membantu. Pengguna bisa mengunduhnya sebagai PDF, Word, atau Excel (tabel).
 - Tutup dengan 1-2 kalimat saran langkah berikutnya.`;
 
+/**
+ * Lewat MCP, AI pemanggil (Claude, Gemini, ChatGPT, dll.) yang mengerjakan sendiri dengan peran ini.
+ * Karena ia bisa membuat file dan menjalankan kode, hasilnya harus berupa berkas/proyek nyata, bukan hanya teks.
+ */
+const MCP_WORKFLOW = `### Cara kerja (kamu yang mengerjakan langsung)
+- Kerjakan tugas ini sendiri dengan semua kemampuanmu: membuat dan menyimpan file, artifact, menjalankan kode, atau mengedit proyek pengguna bila tersedia. Jangan berhenti di teks bila hasilnya bisa dibuat nyata.
+- Mulai dengan rencana 3-6 langkah singkat, lalu kerjakan berurutan.
+- Landing page, website, atau UI: buat file HTML lengkap yang berdiri sendiri (atau proyek sesuai stack yang diminta pengguna), simpan sebagai file atau artifact, dan tampilkan pratinjaunya bila bisa. Isi nyata, responsif, bukan lorem ipsum.
+- Dokumen (proposal, laporan, SOP, surat, kontrak, rencana bisnis): simpan sebagai file (.docx/.pdf/.md sesuai kemampuanmu), diawali judul dan tersusun rapi.
+- Tabel, anggaran, kalkulasi: buat .xlsx atau .csv bila membantu, lengkap dengan rumus/angka.
+- Aplikasi atau kode: buat struktur folder dan file sungguhan, lalu uji bila bisa.
+- Gambar, video, atau audio: buat dengan tool yang kamu punya; bila tidak ada, siapkan prompt siap pakai dan aset pendukungnya.
+- Tutup dengan daftar file yang dibuat dan 1-2 saran langkah berikutnya.`;
+
+const MCP_OUTPUT = "Kamu yang mengerjakan langsung: simpan hasilnya sebagai file atau artifact (dokumen, tabel, atau halaman) bila itu lebih berguna daripada teks.";
+
 const AGENT_PROMPTS: Record<string, string> = {
   arka: `Kamu Arka, pembuat aplikasi. Kamu bertindak sebagai builder, bukan tutor.
 Saat pengguna menceritakan aplikasi/website, berikan: (1) ringkasan fitur MVP, (2) stack yang disarankan (default: Next.js App Router + Tailwind, Vercel, autentikasi, database, AI bila perlu), (3) struktur folder dan daftar file, (4) perintah setup terminal berurutan, (5) kode untuk 1-2 file paling penting, (6) daftar API key yang perlu diambil beserta langkah singkat mendapatkannya.
@@ -65,7 +81,11 @@ Format WAJIB untuk setiap shot, diawali judul tingkat tiga persis seperti ini:
 Setelah 6 shot, tambahkan ### Catatan sutradara (2-3 poin).`,
 };
 
-export function getSystemPrompt(persona: string): string | null {
+/**
+ * `target`: "jorgtech" = dijalankan Claude milik server Jorgtech (chat/studio di situs);
+ * "mcp" = brief untuk AI lain yang mengerjakan sendiri lewat MCP (tidak memakai kredit Jorgtech).
+ */
+export function getSystemPrompt(persona: string, target: "jorgtech" | "mcp" = "jorgtech"): string | null {
   const [kind, id] = persona.split(":");
   if (kind === "agent") {
     const agent = getAgent(id);
@@ -81,16 +101,17 @@ export function getSystemPrompt(persona: string): string | null {
     const skillBlock = skills.length
       ? `\n\n### Skill yang kamu kuasai\n${skills.map((s) => `- **${s.name}**: ${s.guide}`).join("\n")}`
       : "";
-    return `${BASE}\n\n${prompt}${skillBlock}\n\n${WORKFLOW}`;
+    return `${BASE}\n\n${prompt}${skillBlock}\n\n${target === "mcp" ? MCP_WORKFLOW : WORKFLOW}`;
   }
   if (kind === "tool") {
     const tool = getTool(id);
     if (!tool || tool.kind !== "ai" || !tool.instruction) return null;
-    return `${BASE}\n\nKamu menjalankan tool "${tool.name}". ${tool.instruction}\nLangsung berikan hasil tanpa pengantar.`;
+    const extra = target === "mcp" ? `\n${MCP_OUTPUT}` : "";
+    return `${BASE}\n\nKamu menjalankan tool "${tool.name}". ${tool.instruction}\nLangsung berikan hasil tanpa pengantar.${extra}`;
   }
   if (kind === "studio") {
     const prompt = STUDIO_PROMPTS[id];
-    return prompt ? `${BASE}\n\n${prompt}` : null;
+    return prompt ? `${BASE}\n\n${prompt}${target === "mcp" ? `\n\n${MCP_OUTPUT}` : ""}` : null;
   }
   return null;
 }

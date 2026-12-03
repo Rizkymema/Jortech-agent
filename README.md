@@ -26,10 +26,11 @@ Variabel opsional: `ANTHROPIC_MODEL` (model bawaan, default `claude-opus-5-5`) d
 Studio Kampanye, dan Studio Sinema. Pilihan disimpan di browser. Server hanya menerima model yang ada di `src/lib/models.ts`, jadi
 pengunjung tidak bisa meminta model sembarangan. Tambah atau ubah model dan harganya di file itu.
 
-**Kredit:** tiap jawaban live memotong saldo kredit sesuai token yang dipakai (1 kredit = Rp100, kurs tetap `USD_TO_IDR` di
-`models.ts`). Biaya tampil di tiap jawaban dan estimasinya di pemilih model. Saat saldo habis, permintaan live ditahan sebelum
-menyentuh Claude. Saldo masih disimpan di browser (versi demo), jadi belum bisa dipakai sebagai penagihan sungguhan, dan saldo
-akun Anthropic-mu sendiri hanya terlihat di console.anthropic.com (API Claude tidak menyediakan endpoint saldo).
+**Kredit & pemakaian:** setiap jawaban live di situs (chat, studio, alat) dihitung dalam kredit sesuai token yang dipakai
+(1 kredit = Rp100, kurs tetap `USD_TO_IDR` di `models.ts`) dan dicatat di server (`src/lib/usage.ts`, Vercel Blob privat,
+satu berkas per bulan). Halaman **Pemakaian** (`/app/langganan`) menampilkan total, per hari, per sumber, per model, per agen,
+dan aktivitas terbaru, sama di semua perangkat. Pencatatan aktif setelah Vercel Blob dihubungkan (`BLOB_READ_WRITE_TOKEN`).
+Saldo akun Anthropic-mu sendiri hanya terlihat di console.anthropic.com.
 
 ### Rekrut agen ke Claude (lewat MCP)
 
@@ -57,10 +58,11 @@ Endpoint `POST /api/mcp` adalah server MCP (Streamable HTTP, stateless) di atas 
    - Claude Desktop (lewat `mcp-remote`) dan Cursor/lainnya: contoh konfigurasinya ada di halaman Integrasi.
 
 Tool yang tersedia: `jorgtech_kerjakan` (pilih agen otomatis), `jorgtech_list_agents` (dengan filter `query`/`category`),
-`jorgtech_ask_agent`, `jorgtech_list_tools`, `jorgtech_run_tool`, `jorgtech_campaign`, `jorgtech_storyboard`, `jorgtech_models`,
-plus 177 prompt agen. Setiap hasil live menyertakan model dan kredit yang terpakai. Tanpa `MCP_API_KEY` endpoint
-membalas 503; kunci salah membalas 401. Tool memakai kuota `ANTHROPIC_API_KEY` milik server, jadi jaga kerahasiaan kunci MCP.
-Proyek, berkas, dan saldo kredit tersimpan di browser sehingga belum tersedia lewat MCP; konektor web claude.ai (OAuth) belum didukung.
+`jorgtech_ask_agent`, `jorgtech_list_tools`, `jorgtech_run_tool`, `jorgtech_campaign`, `jorgtech_storyboard`, plus 177 prompt agen.
+Lewat MCP, Jorgtech **tidak menjalankan AI dan tidak memakai kredit**: tiap tool mengembalikan brief kerja (peran agen, skill,
+format hasil), lalu Claude/Gemini/AI pemanggil yang mengerjakan dengan kuotanya sendiri dan membuat file/proyek nyata.
+Klien yang mewajibkan OAuth (Gemini, claude.ai, ChatGPT) cukup memasukkan URL server dan menyetujui di halaman izin.
+Tanpa `MCP_API_KEY` endpoint membalas 503; kunci salah membalas 401.
 
 Tanpa kunci, chat Tim AI, Alat berbasis AI, Studio Kampanye, dan Studio Sinema tetap bisa dicoba dalam **mode demo**
 (jawaban contoh). Dengan kunci, semuanya memakai Claude lewat `src/app/api/generate/route.ts`. Lencana di header chat
@@ -80,14 +82,15 @@ galat di UI, bukan sebagai balasan agen.
 |---|---|
 | `/` | Landing page: hero, keunggulan, fitur, produk, langkah, keamanan, testimoni, harga, FAQ, integrasi |
 | `/masuk`, `/daftar` | Masuk & daftar (versi demo, disimpan di browser) |
-| `/app` | Ringkasan: kotak tugas yang memilih anggota tim otomatis, saldo kredit, proyek berjalan, studio, tim, kabar |
+| `/app` | Ringkasan: kotak tugas yang memilih anggota tim otomatis, pemakaian Claude bulan ini, proyek berjalan, studio, tim, aktivitas terbaru |
 | `/app/proyek`, `/app/proyek/[id]` | Proyek: ruang kerja bertab (ringkasan, papan tugas kanban, tim AI yang direkrut, artefak, layanan pelanggan WhatsApp/Telegram, anggota) |
 | `/app/studio` | Semua studio (tab): Gambar, Video, Kampanye, Sinema, Papan Ide |
 | `/app/tim`, `/app/tim/[id]` | 12 anggota Tim AI; chat + panel profil dengan tombol "Rekrut ke proyek" |
 | `/app/alat` | Alat cepat: caption, deskripsi produk, hook iklan, ringkas, terjemah, kalkulator HPP, teks ke suara |
 | `/app/berkas` | Berkas: unggah, cari, urutkan, ganti nama, hapus, folder per proyek |
 | `/app/integrasi` | 22 konektor, API key, perintah CLI, panduan Claude Desktop, daftar tools MCP |
-| `/app/langganan` | Saldo kredit, isi ulang (nominal + voucher demo `COBA50`), paket, riwayat transaksi |
+| `/app/langganan` | Pemakaian Claude dari catatan server: total kredit & biaya, per hari, per sumber, per model, per agen, aktivitas |
+| `/app/akun` | Akun & keamanan: ganti username dan kata sandi admin |
 
 Bilah atas dashboard: pencarian cepat (Ctrl+K), notifikasi, dan pemilih workspace.
 | `/app/workspace-baru` | Membuat workspace (Bisnis / Klien / Pribadi) |
@@ -122,11 +125,8 @@ Ganti nama brand di `src/lib/site.ts`.
 
 ## Yang masih versi demo
 
-- Login, pembayaran, dan penyimpanan berkas belum tersambung ke server; data disimpan di browser.
+- Login admin dan catatan pemakaian sudah di server. Pembayaran belum ada, dan proyek serta berkas masih disimpan di browser.
 - Studio Gambar, Video, dan Papan Ide menampilkan pratinjau generatif. Claude API menghasilkan teks, bukan gambar/video,
   jadi sambungkan API model gambar/video terpisah untuk hasil asli.
-- Saldo kredit di dashboard masih angka lokal di browser: pemakaian Claude memotongnya, tetapi belum ada penagihan atau
-  penegakan di server (pengguna bisa mengosongkan data browser). Untuk penagihan sungguhan perlu akun asli dan database.
 - Tombol Hubungkan pada 22 konektor aplikasi di halaman Integrasi masih simulasi (tersimpan di browser). Server MCP-nya sendiri nyata.
-- Testimoni (Rahma, Dimas, Nadia), angka seperti "12+ agen AI", dan proyek "Peluncuran Sambal Roa" adalah isi contoh.
-  Ganti dengan data asli sebelum situs dipublikasikan (`src/lib/data.ts`, `src/lib/projects.ts`).
+- Testimoni di landing page (Rahma, Dimas, Nadia) adalah isi contoh. Ganti dengan testimoni asli sebelum dipromosikan (`src/lib/data.ts`).

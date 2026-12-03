@@ -1,7 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { FALLBACK_BETA, hasAiCredentials, resolveModel, supportsEffort, supportsFallback } from "./ai-config";
-import { creditsFor, getModel } from "./models";
-import { demoReply, getSystemPrompt } from "./personas";
+import { FALLBACK_BETA, supportsEffort, supportsFallback } from "./ai-config";
 
 /** Batas keluaran per jawaban. Endpoint terbuka, jadi dibatasi agar biaya tetap terkendali. */
 export const MAX_OUTPUT_TOKENS = 16_000;
@@ -46,58 +44,4 @@ export function describeError(error: unknown, model: string): { status: number; 
   }
   console.error("[ai]", error);
   return { status: 502, message: "Koneksi ke layanan AI gagal. Coba lagi." };
-}
-
-export type Generated = {
-  text: string;
-  mode: "live" | "demo";
-  usage: { model: string; inputTokens: number; outputTokens: number; credits: number } | null;
-};
-
-/** Pesan galat yang aman ditampilkan ke pengguna (dilempar oleh generateText). */
-export class AiError extends Error {}
-
-/**
- * Satu jawaban utuh dari sebuah persona (agent:*, tool:*, studio:*), tanpa streaming ke klien.
- * Dipakai server MCP. Tanpa ANTHROPIC_API_KEY mengembalikan jawaban demo.
- */
-export async function generateText({
-  persona,
-  content,
-  model: requestedModel,
-  signal,
-}: {
-  persona: string;
-  content: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<Generated> {
-  const system = getSystemPrompt(persona);
-  if (!system) throw new AiError("Persona tidak dikenal.");
-  const model = resolveModel(requestedModel);
-  if (!model) throw new AiError("Model tidak tersedia. Gunakan jorgtech_models untuk melihat daftar model.");
-
-  if (!hasAiCredentials()) return { text: demoReply(persona, content), mode: "demo", usage: null };
-
-  try {
-    const client = new Anthropic();
-    const final = await client.beta.messages
-      .stream(claudeParams(model, system, [{ role: "user", content }]), { signal })
-      .finalMessage();
-
-    let text = final.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    if (final.stop_reason === "refusal") text += "\n\n_Permintaan ini tidak bisa diproses. Coba ubah pertanyaannya._";
-    else if (final.stop_reason === "max_tokens") text += "\n\n_Jawaban terpotong karena terlalu panjang. Minta lanjutannya._";
-
-    const u = final.usage;
-    const inputTokens = u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
-    const answeredBy = getModel(final.model) ? final.model : model;
-    return {
-      text,
-      mode: "live",
-      usage: { model: answeredBy, inputTokens, outputTokens: u.output_tokens, credits: creditsFor(answeredBy, inputTokens, u.output_tokens) },
-    };
-  } catch (error) {
-    throw new AiError(describeError(error, model).message);
-  }
 }
