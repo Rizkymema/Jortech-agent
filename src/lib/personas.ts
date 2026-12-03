@@ -1,5 +1,6 @@
 import { agents, getAgent, getTool } from "./data";
 import { site } from "./site";
+import { skillsForAgent } from "./skills";
 
 /**
  * Persona = system prompt untuk setiap agen, tool, dan studio.
@@ -54,9 +55,19 @@ export function getSystemPrompt(persona: string): string | null {
   const [kind, id] = persona.split(":");
   if (kind === "agent") {
     const agent = getAgent(id);
-    const prompt = AGENT_PROMPTS[id];
-    if (!agent || !prompt) return null;
-    return `${BASE}\n\n${prompt}`;
+    if (!agent) return null;
+    const prompt =
+      AGENT_PROMPTS[id] ??
+      (agent.focus
+        ? `Kamu ${agent.name}, ${agent.role} di tim AI. Keahlianmu: ${agent.skills.join(", ")}.\n${agent.focus}\n` +
+          "Tanyakan maksimal satu hal bila info penting kurang; jika masih bisa dikerjakan, buat asumsi yang wajar dan tetap kerjakan."
+        : null);
+    if (!prompt) return null;
+    const skills = skillsForAgent(id);
+    const skillBlock = skills.length
+      ? `\n\n### Skill yang kamu kuasai\n${skills.map((s) => `- **${s.name}**: ${s.guide}`).join("\n")}`
+      : "";
+    return `${BASE}\n\n${prompt}${skillBlock}`;
   }
   if (kind === "tool") {
     const tool = getTool(id);
@@ -73,7 +84,7 @@ export function getSystemPrompt(persona: string): string | null {
 /* ---------------- Balasan demo (tanpa API key) ---------------- */
 
 const DEMO_NOTE =
-  "> **Mode demo** — ini contoh jawaban. Isi `ANTHROPIC_API_KEY` di file `.env.local` untuk jawaban asli dari Claude.";
+  "> **Mode demo** — ini contoh jawaban. Isi `ANTHROPIC_API_KEY` di `.env.local` (atau Environment Variables hosting) untuk jawaban asli dari Claude.";
 
 export function demoReply(persona: string, prompt: string): string {
   const [kind, id] = persona.split(":");

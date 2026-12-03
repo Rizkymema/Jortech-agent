@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, Check, Copy, RotateCcw, Square, Trash2 } from "lucide-react";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
-import { AgentProfile } from "./agent-profile";
 import { Markdown } from "@/components/ui/markdown";
 import { getAgent } from "@/lib/data";
 import { KEYS, usePersistentState } from "@/lib/store";
-import { streamGenerate, type ChatMessage } from "@/lib/ai-client";
+import { streamGenerate, useAiStatus, type ChatMessage } from "@/lib/ai-client";
 import { clearLaunch, peekLaunch } from "@/lib/launch";
+import { modelLabel } from "@/lib/models";
+import { ModelPicker } from "./model-picker";
 import { cn } from "@/lib/utils";
 
 const NO_MESSAGES: ChatMessage[] = [];
@@ -19,7 +20,10 @@ export function AgentChat({ agentId }: { agentId: string }) {
   const [messages, setMessages] = usePersistentState<ChatMessage[]>(KEYS.chat(agentId), NO_MESSAGES);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string | null>(null);
-  const [mode, setMode] = useState<"live" | "demo" | null>(null);
+  const [replyMode, setMode] = useState<"live" | "demo" | null>(null);
+  const status = useAiStatus();
+  // Lencana memakai mode balasan terakhir; sebelum ada balasan, pakai status dari server.
+  const mode = replyMode ?? status;
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -69,7 +73,10 @@ export function AgentChat({ agentId }: { agentId: string }) {
       });
       setMode(result.mode);
       const text = controller.signal.aborted && result.text.trim() ? `${result.text}\n\n_(dihentikan)_` : result.text;
-      if (text.trim()) setMessages([...history, { role: "assistant", content: text }]);
+      if (text.trim()) {
+        const meta = result.usage ? { model: result.usage.model, credits: result.usage.credits } : undefined;
+        setMessages([...history, { role: "assistant", content: text, ...(meta ? { meta } : {}) }]);
+      }
     } catch (err) {
       if ((err as Error).name === "AbortError") {
         if (partial.trim()) setMessages([...history, { role: "assistant", content: `${partial}\n\n_(dihentikan)_` }]);
@@ -104,16 +111,20 @@ export function AgentChat({ agentId }: { agentId: string }) {
     <div className="flex h-full min-w-0 flex-1 flex-col">
       {/* header agen */}
       <div className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-3 md:px-6">
-        <Link href="/app/tim" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white" aria-label="Kembali">
+        <Link href="/chat" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white lg:hidden" aria-label="Kembali ke daftar agen">
           <ArrowLeft className="size-4" />
         </Link>
-        <AgentAvatar name={agent.name} colors={agent.colors} src={agent.avatar} size="sm" />
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] text-white">{agent.name}</div>
-          <div className="truncate text-[12px] text-muted">
-            {agent.role} · Model {agent.model}
+        <Link href={`/app/tim/${agent.id}`} className="flex min-w-0 flex-1 items-center gap-3" title={`Profil ${agent.name}`}>
+          <AgentAvatar name={agent.name} colors={agent.colors} src={agent.avatar} size="md" />
+          <div className="min-w-0">
+            <div className="truncate text-[15px] text-white">
+              {agent.name} <span className="text-soft">· {agent.role}</span>
+            </div>
+            <div className="flex items-center gap-1.5 truncate text-[12px] text-muted">
+              <span className="size-1.5 rounded-full bg-emerald-400" /> online · lihat profil
+            </div>
           </div>
-        </div>
+        </Link>
         {mode && (
           <span
             className={cn(
@@ -220,6 +231,9 @@ export function AgentChat({ agentId }: { agentId: string }) {
             placeholder={`Tulis tugas untuk ${agent.name}...`}
             className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-white outline-none placeholder:text-muted/70"
           />
+          <div className="mb-0.5 shrink-0">
+            <ModelPicker placement="up" />
+          </div>
           {busy ? (
             <button
               type="button"
@@ -245,7 +259,6 @@ export function AgentChat({ agentId }: { agentId: string }) {
         </p>
       </div>
     </div>
-    <AgentProfile agentId={agentId} onPickStarter={(t) => send(t)} />
     </div>
   );
 }
@@ -313,6 +326,11 @@ function MessageBubble({
               >
                 <RotateCcw className="size-3.5" /> Ulangi
               </button>
+            )}
+            {message.meta && (
+              <span className="self-center px-1.5 text-[11.5px] text-muted/80">
+                {modelLabel(message.meta.model)} · {message.meta.credits} kredit
+              </span>
             )}
           </div>
         )}

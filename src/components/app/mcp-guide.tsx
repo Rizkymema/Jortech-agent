@@ -1,89 +1,123 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const STEPS = [
-  { t: "Buka Claude Desktop", d: "Pasang aplikasinya dari claude.ai/download bila belum ada, lalu masuk dengan akunmu." },
-  { t: "Masuk ke Settings → Connectors", d: "Klik nama akun di kiri bawah, pilih Settings, lalu tab Connectors." },
-  { t: "Tambah konektor kustom", d: "Klik Add custom connector, beri nama \"Jorgtech\", dan tempel URL endpoint di atas." },
-  { t: "Izinkan akses", d: "Claude membuka halaman masuk Jorgtech. Masuk, lalu setujui akses untuk workspace yang dipilih." },
-  { t: "Mulai bekerja", d: "Di chat baru, minta misalnya \"buat 3 caption untuk proyek Peluncuran Sambal Roa\"." },
-];
-
+/** Tool yang benar-benar tersedia di server MCP (src/lib/mcp-server.ts). */
 const GROUPS: { name: string; tools: [string, string][] }[] = [
-  {
-    name: "Akun & proyek",
-    tools: [
-      ["jorgtech_whoami", "Melihat akun yang sedang tersambung"],
-      ["jorgtech_projects", "Daftar proyek beserta progresnya"],
-      ["jorgtech_project_open", "Memilih proyek aktif untuk sesi ini"],
-      ["jorgtech_credits", "Melihat saldo kredit"],
-    ],
-  },
   {
     name: "Tim AI",
     tools: [
-      ["jorgtech_team_list", "Daftar anggota tim AI dan keahliannya"],
-      ["jorgtech_team_hire", "Merekrut anggota tim ke proyek aktif"],
-      ["jorgtech_team_ask", "Memberi tugas ke satu anggota tim"],
+      ["jorgtech_kerjakan", "Serahkan tugas apa saja; agen dipilih otomatis, atau sebut namanya (mis. 'pakai Lingga')"],
+      ["jorgtech_list_agents", "Cari agen berdasarkan kata kunci atau kategori"],
+      ["jorgtech_ask_agent", "Memberi tugas ke satu agen tertentu dengan id-nya"],
     ],
   },
   {
-    name: "Tugas",
+    name: "Alat & studio",
     tools: [
-      ["jorgtech_task_add", "Menambah tugas ke papan proyek"],
-      ["jorgtech_task_move", "Memindahkan tugas antar kolom"],
-      ["jorgtech_task_list", "Melihat tugas per status"],
-    ],
-  },
-  {
-    name: "Studio",
-    tools: [
-      ["jorgtech_image", "Membuat gambar dari prompt"],
-      ["jorgtech_video", "Membuat klip video pendek"],
+      ["jorgtech_list_tools", "Daftar alat cepat beserta kolom isiannya"],
+      ["jorgtech_run_tool", "Menjalankan alat cepat: caption, deskripsi produk, hook iklan, dst."],
       ["jorgtech_campaign", "Menyusun rencana kampanye dari brief"],
-      ["jorgtech_storyboard", "Menyusun storyboard 6 shot"],
+      ["jorgtech_storyboard", "Menyusun storyboard 6 shot dari satu logline"],
     ],
   },
   {
-    name: "Berkas & artefak",
-    tools: [
-      ["jorgtech_files", "Melihat dan mencari berkas proyek"],
-      ["jorgtech_file_save", "Menyimpan teks atau kode sebagai berkas"],
-      ["jorgtech_page_publish", "Menerbitkan halaman HTML sebagai artefak"],
-    ],
-  },
-  {
-    name: "Konektor",
-    tools: [
-      ["jorgtech_app_find", "Mencari aksi di aplikasi yang tersambung"],
-      ["jorgtech_app_run", "Menjalankan satu aksi, misalnya mengirim draf email"],
-    ],
+    name: "Info",
+    tools: [["jorgtech_models", "Model Claude yang bisa dipilih, harga, dan perkiraan kredit per jawaban"]],
   },
 ];
 
-export function McpGuide() {
+type Client = { id: string; label: string; intro: string; snippets: { label: string; code: string }[] };
+
+function clientsFor(endpoint: string): Client[] {
+  const json = (value: unknown) => JSON.stringify(value, null, 2);
+  return [
+    {
+      id: "code",
+      label: "Claude Code",
+      intro: "Jalankan satu perintah di terminal, lalu cek dengan `claude mcp list`.",
+      snippets: [
+        {
+          label: "Perintah",
+          code: `claude mcp add --transport http jorgtech ${endpoint} --header "Authorization: Bearer <MCP_API_KEY>"`,
+        },
+      ],
+    },
+    {
+      id: "desktop",
+      label: "Claude Desktop",
+      intro:
+        "Claude Desktop memakai jembatan mcp-remote untuk server dengan Bearer token (perlu Node.js). Tempel ke claude_desktop_config.json (Settings → Developer → Edit Config), lalu mulai ulang Claude Desktop.",
+      snippets: [
+        {
+          label: "claude_desktop_config.json",
+          code: json({
+            mcpServers: {
+              jorgtech: {
+                command: "npx",
+                args: ["-y", "mcp-remote", endpoint, "--header", "Authorization:${JORGTECH_AUTH}"],
+                env: { JORGTECH_AUTH: "Bearer <MCP_API_KEY>" },
+              },
+            },
+          }),
+        },
+      ],
+    },
+    {
+      id: "other",
+      label: "Cursor & lainnya",
+      intro: "Klien MCP yang mendukung URL + header (Cursor, Windsurf, VS Code, dan lain-lain) memakai bentuk berikut.",
+      snippets: [
+        {
+          label: "mcp.json",
+          code: json({
+            mcpServers: {
+              jorgtech: { url: endpoint, headers: { Authorization: "Bearer <MCP_API_KEY>" } },
+            },
+          }),
+        },
+      ],
+    },
+  ];
+}
+
+export function McpGuide({ endpoint }: { endpoint: string }) {
   const [open, setOpen] = useState<string | null>(GROUPS[0].name);
+  const [clientId, setClientId] = useState("code");
+  const clients = clientsFor(endpoint);
+  const client = clients.find((c) => c.id === clientId) ?? clients[0];
   const total = GROUPS.reduce((s, g) => s + g.tools.length, 0);
+
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-2">
       <section>
-        <h3 className="text-[18px] text-white">Sambungkan ke Claude Desktop</h3>
-        <ol className="mt-4 space-y-3">
-          {STEPS.map((s, i) => (
-            <li key={s.t} className="flex gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#ff8a1f,#3b6dff)] text-[13px] font-semibold">
-                {i + 1}
-              </span>
-              <div>
-                <div className="text-[14.5px] text-white">{s.t}</div>
-                <div className="mt-0.5 text-[13px] leading-relaxed text-muted">{s.d}</div>
-              </div>
-            </li>
+        <h3 className="text-[18px] text-white">Sambungkan dari klien MCP</h3>
+        <div role="tablist" aria-label="Klien MCP" className="mt-4 flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          {clients.map((c) => (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={c.id === clientId}
+              onClick={() => setClientId(c.id)}
+              className={cn(
+                "flex-1 rounded-lg px-3 py-2 text-[13px] transition",
+                c.id === clientId ? "bg-white text-black" : "text-soft hover:text-white",
+              )}
+            >
+              {c.label}
+            </button>
           ))}
-        </ol>
+        </div>
+        <p className="mt-4 text-[13.5px] leading-relaxed text-muted">{client.intro}</p>
+        {client.snippets.map((s) => (
+          <CodeBlock key={s.label} label={s.label} code={s.code} />
+        ))}
+        <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
+          Ganti <code className="rounded bg-white/[0.06] px-1 py-0.5 font-mono text-[11.5px] text-sky">&lt;MCP_API_KEY&gt;</code> dengan kunci
+          yang kamu pasang di server. Konektor web claude.ai memakai OAuth yang belum didukung; pakai klien di atas.
+        </p>
       </section>
 
       <section>
@@ -119,7 +153,35 @@ export function McpGuide() {
             );
           })}
         </div>
+        <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
+          Proyek, berkas, dan saldo kredit tersimpan di browser, jadi belum bisa diakses lewat MCP. Biaya (model dan kredit) dilaporkan di
+          akhir setiap hasil.
+        </p>
       </section>
+    </div>
+  );
+}
+
+function CodeBlock({ label, code }: { label: string; code: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <div className="mt-3">
+      <div className="mb-1.5 flex items-center justify-between text-[12px] text-muted">
+        <span>{label}</span>
+        <button
+          onClick={() => {
+            void navigator.clipboard?.writeText(code).then(() => {
+              setDone(true);
+              window.setTimeout(() => setDone(false), 1400);
+            });
+          }}
+          className="flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-white/10 hover:text-white"
+          aria-label={`Salin ${label}`}
+        >
+          {done ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />} {done ? "Tersalin" : "Salin"}
+        </button>
+      </div>
+      <pre className="overflow-x-auto rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-[12px] leading-relaxed text-soft">{code}</pre>
     </div>
   );
 }

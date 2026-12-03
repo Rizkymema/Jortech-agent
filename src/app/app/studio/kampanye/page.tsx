@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Megaphone } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/app/page-header";
+import { useActiveModelId } from "@/components/app/model-picker";
 import { GenerateButton, OutputPanel, useStudioWriter } from "@/components/app/studio-writer";
+import { estimateCredits } from "@/lib/models";
 import { cn } from "@/lib/utils";
 
 const CHANNELS = ["Instagram", "TikTok", "Facebook", "WhatsApp", "YouTube", "Marketplace"];
@@ -11,6 +13,7 @@ const GOALS = ["Penjualan", "Awareness", "Leads", "Launching produk"];
 
 export default function MarketingStudioPage() {
   const writer = useStudioWriter("studio:marketing");
+  const estimate = estimateCredits(useActiveModelId(), { input: 700, output: 3000 });
   const [product, setProduct] = useState("");
   const [audience, setAudience] = useState("");
   const [budget, setBudget] = useState("3.000.000");
@@ -88,7 +91,7 @@ export default function MarketingStudioPage() {
               ))}
             </div>
           </div>
-          <GenerateButton busy={writer.busy} disabled={!product.trim()} label="Buat kampanye · 10 kredit" onStop={writer.stop} />
+          <GenerateButton busy={writer.busy} disabled={!product.trim()} label={`Buat kampanye · ≈${estimate} kredit`} onStop={writer.stop} />
         </form>
 
         <OutputPanel
@@ -96,6 +99,7 @@ export default function MarketingStudioPage() {
           busy={writer.busy}
           error={writer.error}
           mode={writer.mode}
+          usage={writer.usage}
           empty={
             <div className="grid min-h-[420px] place-items-center rounded-3xl border border-dashed border-white/10 p-8 text-center">
               <div>

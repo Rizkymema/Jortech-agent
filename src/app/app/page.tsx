@@ -90,7 +90,7 @@ export default function OverviewPage() {
     if (!t) return;
     const agent = matchAgent(t);
     setLaunch(agent.id, t);
-    router.push(`/app/tim/${agent.id}`);
+    router.push(`/chat/${agent.id}`);
   }
 
   return (

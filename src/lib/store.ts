@@ -94,6 +94,10 @@ export const KEYS = {
   canvas: "jt:canvas",
   projects: "jt:projects",
   credits: "jt:credits",
+  /** Model Claude pilihan pengguna; string kosong berarti pakai bawaan server. */
+  model: "jt:model",
+  /** Id agen yang sudah direkrut (dipasang sebagai skill pemanggil MCP di Claude/AI lain). */
+  recruited: "jt:recruited",
   transactions: "jt:transactions",
   readNews: "jt:read-news",
   chat: (agent: string) => `jt:chat:${agent}`,
@@ -106,6 +110,23 @@ export const NO_STRINGS: string[] = [];
 
 /** Saldo kredit awal (versi demo). */
 export const START_CREDITS = 1160;
+
+/* ---------- Akses di luar komponen (dipakai ai-client) ---------- */
+
+export function readCredits(): number {
+  return read<number>(KEYS.credits, START_CREDITS);
+}
+
+/** Potong saldo setelah jawaban Claude selesai. Saldo tidak pernah di bawah nol. */
+export function spendCredits(amount: number) {
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  write(KEYS.credits, Math.max(0, readCredits() - Math.ceil(amount)));
+}
+
+/** Model pilihan pengguna; string kosong berarti pakai bawaan server. */
+export function readSelectedModel(): string {
+  return read<string>(KEYS.model, "");
+}
 
 export type Transaction = { id: string; date: string; label: string; amount: number; credits: number; status: "Berhasil" | "Menunggu" };
 export const NO_TRANSACTIONS: Transaction[] = [];

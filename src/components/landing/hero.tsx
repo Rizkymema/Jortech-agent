@@ -2,10 +2,10 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Aurora } from "@/components/ui/aurora";
 import { KineticText } from "@/components/ui/kinetic-text";
 import { ParallaxStage, ScrollTilt } from "@/components/ui/parallax";
 import { DashboardPreview } from "./dashboard-preview";
+import { HeroBackdrop } from "./hero-backdrop";
 import { HeroIconRow, HeroIcons } from "./hero-icons";
 
 /** Kedalaman lapisan: dx/dy = geser per pointer, sc = geser per scroll (px). */
@@ -17,11 +17,13 @@ export function Hero() {
       <div className="absolute inset-x-0 top-0 h-[980px]">
         {/* Latar hero dibuat di Google Flow. Tiap lapisan bergeser berbeda, seperti kamera di depan diorama. */}
         <div className="px absolute -inset-x-[4%] top-0 h-[780px] md:h-[840px]" style={depth(-16, -10, 70)}>
-          <Image src="/images/hero.jpg" alt="" fill priority sizes="100vw" className="object-cover object-bottom" />
+          <div className="hero-kenburns absolute inset-0">
+            <Image src="/images/hero.jpg" alt="" fill priority sizes="100vw" className="object-cover object-bottom" />
+          </div>
           <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-black" />
         </div>
-        <div className="px absolute inset-0" style={depth(11, 7, 36)}>
-          <Aurora planet={false} className="opacity-60 mix-blend-screen" />
+        <div className="px absolute inset-0 mix-blend-screen" style={depth(11, 7, 36)}>
+          <HeroBackdrop />
         </div>
         <div className="spot" />
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Check, Copy, KeyRound, Plug, RefreshCw, Search, Terminal } from "lucide-react";
 import { DemoNotice, PageContainer, PageHeader } from "@/components/app/page-header";
 import { McpGuide } from "@/components/app/mcp-guide";
@@ -15,6 +15,31 @@ function generateKey() {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
   return `jt_live_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+const noopSubscribe = () => () => {};
+
+/** Alamat situs ini (kosong saat render di server, supaya tidak beda dengan hasil di browser). */
+function useOrigin() {
+  return useSyncExternalStore(noopSubscribe, () => window.location.origin, () => "");
+}
+
+/** Apakah server MCP aktif (MCP_API_KEY terisi di server)? null selama belum diketahui. */
+function useMcpEnabled() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/mcp/status", { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<{ enabled?: boolean }>) : null))
+      .then((data) => {
+        if (alive && data) setEnabled(Boolean(data.enabled));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return enabled;
 }
 
 export default function McpPage() {
@@ -45,7 +70,9 @@ export default function McpPage() {
     }, 900);
   }
 
-  const endpoint = "https://domain-kamu.com/api/mcp";
+  const origin = useOrigin();
+  const mcpEnabled = useMcpEnabled();
+  const endpoint = `${origin}/api/mcp`;
   const masked = apiKey ? `${apiKey.slice(0, 12)}••••••••••••${apiKey.slice(-4)}` : "";
 
   return (
@@ -58,22 +85,46 @@ export default function McpPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="panel panel-glow rounded-3xl p-6">
-          <div className="flex items-center gap-2 text-[15px] text-white">
-            <Terminal className="size-4" /> Pakai dari Claude Code / CLI
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[15px] text-white">
+              <Terminal className="size-4" /> Server MCP Jorgtech
+            </div>
+            {mcpEnabled !== null && (
+              <span
+                className={cn(
+                  "rounded-md px-2 py-1 text-[11.5px]",
+                  mcpEnabled ? "bg-emerald-400/15 text-emerald-300" : "bg-amber/15 text-amber",
+                )}
+              >
+                {mcpEnabled ? "Aktif" : "Belum aktif"}
+              </span>
+            )}
           </div>
           <p className="mt-1.5 text-[13.5px] text-muted">
-            Tambahkan server MCP ini supaya Claude bisa memakai agen, studio, dan Drive milik workspace-mu.
+            Sambungkan Claude atau AI lain yang mendukung MCP supaya bisa memakai agen, alat, dan studio Jorgtech.
           </p>
+          {mcpEnabled === false && (
+            <p className="mt-3 rounded-xl border border-amber/30 bg-amber/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-amber">
+              MCP belum aktif di server ini. Buat kunci di samping, pasang sebagai environment variable{" "}
+              <code className="font-mono">MCP_API_KEY</code> di hosting, lalu deploy ulang.
+            </p>
+          )}
           <CodeLine label="Endpoint" value={endpoint} />
-          <CodeLine label="Perintah" value={`claude mcp add --transport http jorgtech ${endpoint}`} />
-          <CodeLine label="Header" value={`Authorization: Bearer ${apiKey ? "<API_KEY_KAMU>" : "<buat API key dulu>"}`} />
+          <CodeLine
+            label="Perintah Claude Code"
+            value={`claude mcp add --transport http jorgtech ${endpoint} --header "Authorization: Bearer <MCP_API_KEY>"`}
+          />
         </div>
 
         <div className="panel rounded-3xl p-6">
           <div className="flex items-center gap-2 text-[15px] text-white">
-            <KeyRound className="size-4" /> API key
+            <KeyRound className="size-4" /> Kunci akses MCP
           </div>
-          <p className="mt-1.5 text-[13.5px] text-muted">Simpan baik-baik. Siapa pun yang memegang kunci ini bisa memakai workspace-mu.</p>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+            Buat kunci acak, pasang sebagai <code className="font-mono text-[12px] text-sky">MCP_API_KEY</code> di environment hosting (Vercel →
+            Settings → Environment Variables), lalu pakai kunci yang sama sebagai Bearer token di klien MCP. Kunci ini hanya
+            tersimpan di perangkat ini; yang menentukan akses adalah nilai di server.
+          </p>
           {apiKey ? (
             <>
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 font-mono text-[12.5px] text-soft">
@@ -109,14 +160,14 @@ export default function McpPage() {
         </div>
       </div>
 
-      <div className="mt-5">
+      <McpGuide endpoint={endpoint} />
+
+      <div className="mt-10">
         <DemoNotice>
-          Endpoint di atas adalah contoh. Hubungkan ke server MCP milikmu sendiri sebelum dipakai di produksi. Kunci dibuat
-          acak di browser dan hanya disimpan di perangkat ini.
+          Server MCP di atas sudah nyata. Tombol Hubungkan pada konektor aplikasi di bawah masih simulasi dan hanya
+          tersimpan di browser ini.
         </DemoNotice>
       </div>
-
-      <McpGuide />
 
       <div className="mt-10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <h3 className="text-[18px] text-white">

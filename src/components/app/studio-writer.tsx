@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Sparkles, Square } from "lucide-react";
 import { Markdown } from "@/components/ui/markdown";
-import { streamGenerate } from "@/lib/ai-client";
+import { streamGenerate, type AiUsage } from "@/lib/ai-client";
+import { modelLabel } from "@/lib/models";
 
 /** Hook bersama untuk studio yang menghasilkan teks dari satu prompt (Marketing & Cinema). */
 export function useStudioWriter(persona: string) {
@@ -11,6 +12,7 @@ export function useStudioWriter(persona: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<"live" | "demo" | null>(null);
+  const [usage, setUsage] = useState<AiUsage | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -20,6 +22,7 @@ export function useStudioWriter(persona: string) {
     setBusy(true);
     setError(null);
     setOutput("");
+    setUsage(null);
     const controller = new AbortController();
     abortRef.current = controller;
     try {
@@ -30,6 +33,7 @@ export function useStudioWriter(persona: string) {
         onText: setOutput,
       });
       setMode(res.mode);
+      setUsage(res.usage);
     } catch (err) {
       if ((err as Error).name !== "AbortError") setError((err as Error).message);
     } finally {
@@ -38,7 +42,7 @@ export function useStudioWriter(persona: string) {
     }
   }
 
-  return { output, busy, error, mode, run, stop: () => abortRef.current?.abort() };
+  return { output, busy, error, mode, usage, run, stop: () => abortRef.current?.abort() };
 }
 
 export function GenerateButton({ busy, disabled, label, onStop }: { busy: boolean; disabled: boolean; label: string; onStop: () => void }) {
@@ -53,14 +57,32 @@ export function GenerateButton({ busy, disabled, label, onStop }: { busy: boolea
   );
 }
 
-export function OutputPanel({ output, busy, error, mode, empty }: { output: string; busy: boolean; error: string | null; mode: "live" | "demo" | null; empty: React.ReactNode }) {
+export function OutputPanel({
+  output,
+  busy,
+  error,
+  mode,
+  usage,
+  empty,
+}: {
+  output: string;
+  busy: boolean;
+  error: string | null;
+  mode: "live" | "demo" | null;
+  usage?: AiUsage | null;
+  empty: React.ReactNode;
+}) {
   const [copied, setCopied] = useState(false);
   if (error) return <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-[14px] text-red-200">{error}</div>;
   if (!output && !busy) return <>{empty}</>;
   return (
     <div className="panel rounded-3xl p-6">
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-[13px] text-muted">{busy ? "Sedang menyusun..." : mode === "live" ? "Dibuat dengan Claude" : "Hasil (mode demo)"}</span>
+        <span className="text-[13px] text-muted">{busy
+            ? "Sedang menyusun..."
+            : mode === "live"
+              ? `Dibuat dengan Claude${usage ? ` · ${modelLabel(usage.model)} · ${usage.credits} kredit` : ""}`
+              : "Hasil (mode demo)"}</span>
         {output && !busy && (
           <button
             onClick={() => {

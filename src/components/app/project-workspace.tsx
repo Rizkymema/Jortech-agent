@@ -402,7 +402,7 @@ function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Pr
                 <div className="text-[14px] text-white">{a.name}</div>
                 <div className="truncate text-[12px] text-muted">{a.role}</div>
               </div>
-              <Link href={`/app/tim/${a.id}`} className="btn-ghost btn-sm !h-8">
+              <Link href={`/chat/${a.id}`} className="btn-ghost btn-sm !h-8">
                 Chat
               </Link>
               <button

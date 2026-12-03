@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { Clapperboard } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/app/page-header";
+import { useActiveModelId } from "@/components/app/model-picker";
 import { GenerateButton, OutputPanel, useStudioWriter } from "@/components/app/studio-writer";
 import { GenerativeArt } from "@/components/ui/generative-art";
+import { estimateCredits } from "@/lib/models";
 import { cn } from "@/lib/utils";
 
 const GENRES = ["Iklan produk", "Drama", "Aksi", "Dokumenter", "Horor", "Komedi"];
@@ -34,6 +36,7 @@ function field(body: string, name: string) {
 
 export default function CinemaStudioPage() {
   const writer = useStudioWriter("studio:cinema");
+  const estimate = estimateCredits(useActiveModelId(), { input: 700, output: 2400 });
   const [logline, setLogline] = useState("");
   const [genre, setGenre] = useState(GENRES[0]);
   const [mood, setMood] = useState(MOODS[0]);
@@ -91,7 +94,7 @@ export default function CinemaStudioPage() {
               </button>
             ))}
           </div>
-          <GenerateButton busy={writer.busy} disabled={!logline.trim()} label="Buat storyboard · 8 kredit" onStop={writer.stop} />
+          <GenerateButton busy={writer.busy} disabled={!logline.trim()} label={`Buat storyboard · ≈${estimate} kredit`} onStop={writer.stop} />
         </div>
       </form>
 
@@ -129,6 +132,7 @@ export default function CinemaStudioPage() {
           busy={writer.busy}
           error={writer.error}
           mode={writer.mode}
+          usage={writer.usage}
           empty={
             <div className="grid min-h-[300px] place-items-center rounded-3xl border border-dashed border-white/10 p-8 text-center">
               <div>

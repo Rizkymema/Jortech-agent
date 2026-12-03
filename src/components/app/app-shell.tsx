@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-black/60 px-4 backdrop-blur-xl md:px-6">
+        <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-black/60 px-4 backdrop-blur-xl md:px-6">
           <button
             onClick={() => setMobileOpen(true)}
             className="grid size-9 place-items-center rounded-lg border border-white/10 lg:hidden"

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Reveal } from "@/components/ui/reveal";
 import { ScrollWords } from "@/components/ui/scroll-words";
+import { agents } from "@/lib/data";
 
 const STATEMENT =
   "Kami bantu bisnis tumbuh lebih cepat dengan tim agen AI, studio kreatif, dan konektor ke semua tools kerja. Efisien, otomatis, dan siap kerja 24 jam.";
@@ -22,7 +23,7 @@ export function Intro() {
             </div>
           </div>
           <div className="absolute inset-0 grid place-items-center">
-            <div className="glass rounded-xl px-4 py-2 text-sm text-white/90">12+ agen AI siap kerja</div>
+            <div className="glass rounded-xl px-4 py-2 text-sm text-white/90">{Math.floor(agents.length / 10) * 10}+ agen AI siap kerja</div>
           </div>
         </Reveal>
       </div>

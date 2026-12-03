@@ -9,20 +9,38 @@ import {
   Shapes,
   type LucideIcon,
 } from "lucide-react";
+import { AVATAR_IDS, BANNER_IDS } from "./agent-images";
+import { creativeAgents } from "./agents/kreatif";
+import { industryAgents } from "./agents/industri";
+import { marketingAgents } from "./agents/pemasaran";
 
 /* ============================== AGENTS ============================== */
 
 export type AgentCategory =
+  | "Manajemen"
+  | "Pemasaran"
+  | "Iklan"
+  | "Konten"
+  | "Video"
+  | "Desain"
+  | "Kursus & Ebook"
+  | "Riset"
+  | "Penjualan"
+  | "Layanan"
+  | "Keputusan"
   | "Pengembangan"
+  | "Game"
   | "Keuangan"
   | "SDM"
-  | "Riset"
-  | "Konten"
-  | "Iklan"
-  | "Layanan"
-  | "Penjualan"
   | "Operasional"
-  | "Keputusan";
+  | "Produktivitas"
+  | "Ekspor & Logistik"
+  | "Konstruksi & Interior"
+  | "Properti"
+  | "Kesehatan"
+  | "Asuransi"
+  | "Pelatihan"
+  | "Kuliner";
 
 export type Agent = {
   id: string;
@@ -36,9 +54,13 @@ export type Agent = {
   colors: [string, string];
   isNew?: boolean;
   avatar?: string;
+  /** Banner lebar (tokoh di kanan, tanpa teks) hasil Google Flow; teks ditulis UI di atasnya. */
+  banner?: string;
+  /** Inti system prompt untuk agen tambahan (agen inti memakai prompt di personas.ts). */
+  focus?: string;
 };
 
-export const agents: Agent[] = [
+const coreAgents: Agent[] = [
   {
     id: "arka",
     name: "Arka",
@@ -237,8 +259,18 @@ export const agents: Agent[] = [
   },
 ];
 
-// Foto avatar (dibuat di Google Flow) ada di public/images/tim/<id>.jpg
-for (const a of agents) a.avatar = `/images/tim/${a.id}.jpg`;
+export const agents: Agent[] = [...coreAgents, ...marketingAgents, ...creativeAgents, ...industryAgents];
+
+// Gambar hasil Google Flow: hanya agen yang terdaftar di agent-images.ts (file gambarnya pasti ada).
+// Agen lain memakai avatar gradien + inisial dan banner generatif sampai gambarnya dibuat.
+{
+  const avatars = new Set(AVATAR_IDS);
+  const banners = new Set(BANNER_IDS);
+  for (const a of agents) {
+    if (avatars.has(a.id)) a.avatar = `/images/tim/${a.id}.jpg`;
+    if (banners.has(a.id)) a.banner = `/images/tim/banner/${a.id}.jpg`;
+  }
+}
 
 export function getAgent(id: string) {
   return agents.find((a) => a.id === id);

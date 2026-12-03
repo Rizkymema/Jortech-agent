@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Pause, Play, Plus, Sparkles, Square, Trash2 } from "lucide-react";
 import { Markdown } from "@/components/ui/markdown";
-import { streamGenerate } from "@/lib/ai-client";
+import { streamGenerate, type AiUsage } from "@/lib/ai-client";
 import type { ToolDef } from "@/lib/data";
+import { modelLabel } from "@/lib/models";
 import { formatRupiah } from "@/lib/utils";
 
 export function ToolRunner({ tool }: { tool: ToolDef }) {
@@ -22,6 +23,7 @@ function AiTool({ tool }: { tool: ToolDef }) {
   const [output, setOutput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [usage, setUsage] = useState<AiUsage | null>(null);
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -34,16 +36,18 @@ function AiTool({ tool }: { tool: ToolDef }) {
     setBusy(true);
     setError(null);
     setOutput("");
+    setUsage(null);
     const content = tool.fields.map((f) => `${f.label}: ${values[f.name]}`).join("\n");
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      await streamGenerate({
+      const res = await streamGenerate({
         persona: `tool:${tool.id}`,
         messages: [{ role: "user", content }],
         signal: controller.signal,
         onText: setOutput,
       });
+      setUsage(res.usage);
     } catch (err) {
       if ((err as Error).name !== "AbortError") setError((err as Error).message);
     } finally {
@@ -104,7 +108,9 @@ function AiTool({ tool }: { tool: ToolDef }) {
       {(output || busy) && (
         <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[13px] text-muted">Hasil</span>
+            <span className="text-[13px] text-muted">
+              Hasil{usage && !busy ? ` · ${modelLabel(usage.model)} · ${usage.credits} kredit` : ""}
+            </span>
             {output && !busy && (
               <button
                 onClick={() => {
