@@ -8,6 +8,23 @@ export type Member = { email: string; name: string; role: "Pemilik" | "Editor" |
 
 export type CsChannel = { id: "whatsapp" | "telegram" | "web"; active: boolean };
 
+export type ResultKind = "html" | "dokumen" | "data" | "gambar" | "video" | "audio" | "kode" | "slide" | "lainnya";
+
+/** Hasil kerja yang tersimpan di folder proyek (server), dari situs maupun dari Claude/AI lain lewat MCP. */
+export type ProjectResult = {
+  id: string;
+  title: string;
+  fileName: string;
+  kind: ResultKind;
+  mime: string;
+  size: number;
+  path: string;
+  source: "mcp" | "situs";
+  agentId?: string;
+  summary?: string;
+  createdAt: string;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -22,6 +39,8 @@ export type Project = {
   artifacts: Artifact[];
   members: Member[];
   cs: { channels: CsChannel[]; agentId: string; greeting: string };
+  /** Hasil kerja di server (kosong bila penyimpanan belum aktif). */
+  results?: ProjectResult[];
 };
 
 export const PROJECT_CATEGORIES = ["Pemasaran", "Produk digital", "Toko online", "Konten", "Operasional", "Lainnya"];

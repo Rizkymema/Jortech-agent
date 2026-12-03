@@ -22,12 +22,15 @@ export function formatBytes(bytes: number) {
   return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`;
 }
 
-export function formatDate(iso: string) {
+/** Tanggal pendek (mis. "3 Des 2026"). Tanggal kosong/tidak valid menjadi "Tanpa tenggat" agar halaman tidak error. */
+export function formatDate(iso: string | undefined | null) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return "Tanpa tenggat";
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date(iso));
+  }).format(d);
 }
 
 /** Hash string sederhana (deterministik) untuk seed visual. */

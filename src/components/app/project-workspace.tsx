@@ -9,12 +9,10 @@ import {
   CalendarDays,
   Check,
   FileText,
-  Globe,
   LayoutDashboard,
   ListTodo,
   MessageCircle,
   Plus,
-  Presentation,
   Send,
   Trash2,
   UserPlus,
@@ -22,21 +20,22 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PageContainer } from "@/components/app/page-header";
+import { ProjectResults } from "@/components/app/project-results";
 import { StatusChip } from "@/components/app/project-ui";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { agents, getAgent } from "@/lib/data";
-import { progressOf, type Artifact, type Project, type TaskStatus } from "@/lib/projects";
+import { progressOf, type Project, type TaskStatus } from "@/lib/projects";
 import { useProjects } from "@/lib/use-projects";
 import { KEYS, NO_USER, usePersistentState, type User } from "@/lib/store";
 import { cn, createId, formatDate } from "@/lib/utils";
 
-type Tab = "ringkasan" | "tugas" | "tim" | "artefak" | "cs" | "anggota";
+type Tab = "ringkasan" | "hasil" | "tugas" | "tim" | "cs" | "anggota";
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "ringkasan", label: "Ringkasan", icon: LayoutDashboard },
+  { id: "hasil", label: "Hasil", icon: FileText },
   { id: "tugas", label: "Tugas", icon: ListTodo },
   { id: "tim", label: "Tim AI", icon: Users },
-  { id: "artefak", label: "Artefak", icon: FileText },
   { id: "cs", label: "Layanan pelanggan", icon: MessageCircle },
   { id: "anggota", label: "Anggota", icon: UserPlus },
 ];
@@ -44,9 +43,17 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 export function ProjectWorkspace() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { projects, update, setProjects } = useProjects();
+  const { projects, update, remove, storage } = useProjects();
   const [tab, setTab] = useState<Tab>("ringkasan");
   const project = projects.find((p) => p.id === id);
+
+  if (!project && storage === "loading") {
+    return (
+      <PageContainer>
+        <div className="grid min-h-[50vh] place-items-center text-[14px] text-muted">Memuat proyek...</div>
+      </PageContainer>
+    );
+  }
 
   if (!project) {
     return (
@@ -85,7 +92,7 @@ export function ProjectWorkspace() {
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-muted">
               <span>{project.category}</span>
               <span className="flex items-center gap-1.5">
-                <CalendarDays className="size-3.5" /> Tenggat {formatDate(project.dueDate)}
+                <CalendarDays className="size-3.5" /> {project.dueDate ? `Tenggat ${formatDate(project.dueDate)}` : "Tanpa tenggat"}
               </span>
               <span>Dibuat {formatDate(project.createdAt)}</span>
             </div>
@@ -126,7 +133,7 @@ export function ProjectWorkspace() {
         {tab === "ringkasan" && <Overview project={project} goTo={setTab} />}
         {tab === "tugas" && <Tasks project={project} set={set} />}
         {tab === "tim" && <Team project={project} set={set} />}
-        {tab === "artefak" && <Artifacts project={project} set={set} />}
+        {tab === "hasil" && <ProjectResults project={project} storage={storage} />}
         {tab === "cs" && <CustomerService project={project} set={set} />}
         {tab === "anggota" && <Members project={project} set={set} />}
       </div>
@@ -135,7 +142,7 @@ export function ProjectWorkspace() {
         <button
           onClick={() => {
             if (window.confirm(`Hapus proyek "${project.name}"? Tindakan ini tidak bisa dibatalkan.`)) {
-              setProjects((list) => list.filter((p) => p.id !== project.id));
+              remove(project.id);
               router.push("/app/proyek");
             }
           }}
@@ -179,7 +186,7 @@ function Overview({ project, goTo }: { project: Project; goTo: (t: Tab) => void 
     { label: "Antre", value: count("antre") },
     { label: "Dikerjakan", value: count("proses") },
     { label: "Selesai", value: count("selesai") },
-    { label: "Artefak", value: project.artifacts.length },
+    { label: "Hasil", value: (project.results ?? []).length },
   ];
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -435,74 +442,6 @@ function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Pr
           {available.length === 0 && <Empty text="Semua anggota sudah direkrut." />}
         </div>
       </div>
-    </div>
-  );
-}
-
-/* ---------------- Artefak ---------------- */
-
-const KIND_ICON: Record<Artifact["kind"], LucideIcon> = { Halaman: Globe, Dokumen: FileText, Slide: Presentation };
-
-function Artifacts({ project, set }: { project: Project; set: (fn: (p: Project) => Project) => void }) {
-  const [title, setTitle] = useState("");
-  const [kind, setKind] = useState<Artifact["kind"]>("Halaman");
-  return (
-    <div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!title.trim()) return;
-          set((p) => ({ ...p, artifacts: [...p.artifacts, { id: createId("art"), title: title.trim(), kind, published: false }] }));
-          setTitle("");
-        }}
-        className="mb-6 flex flex-col gap-2 sm:flex-row"
-      >
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artefak, misalnya 'Landing page promo'" className="input flex-1" />
-        <select value={kind} onChange={(e) => setKind(e.target.value as Artifact["kind"])} className="input sm:w-40" aria-label="Jenis">
-          <option>Halaman</option>
-          <option>Dokumen</option>
-          <option>Slide</option>
-        </select>
-        <button type="submit" disabled={!title.trim()} className="btn-light">
-          <Plus className="size-4" /> Tambah
-        </button>
-      </form>
-      {project.artifacts.length === 0 ? (
-        <Empty text="Halaman, dokumen, dan slide hasil kerja tim akan muncul di sini." />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {project.artifacts.map((a) => {
-            const Icon = KIND_ICON[a.kind];
-            return (
-              <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-[#05070b] p-4">
-                <div className="flex items-start gap-3">
-                  <div className="grid size-10 place-items-center rounded-xl bg-white/[0.05]">
-                    <Icon className="size-[18px] text-soft" strokeWidth={1.6} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] text-white">{a.title}</div>
-                    <div className="text-[12px] text-muted">{a.kind}</div>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <button
-                    onClick={() => set((p) => ({ ...p, artifacts: p.artifacts.map((x) => (x.id === a.id ? { ...x, published: !x.published } : x)) }))}
-                    className={cn(
-                      "rounded-md px-2 py-1 text-[12px]",
-                      a.published ? "bg-emerald-400/15 text-emerald-300" : "bg-white/[0.06] text-muted hover:text-white",
-                    )}
-                  >
-                    {a.published ? "Terbit" : "Draf · terbitkan"}
-                  </button>
-                  <IconBtn label="Hapus artefak" onClick={() => set((p) => ({ ...p, artifacts: p.artifacts.filter((x) => x.id !== a.id) }))}>
-                    <Trash2 className="size-3.5" />
-                  </IconBtn>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

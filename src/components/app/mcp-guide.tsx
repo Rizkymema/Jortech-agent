@@ -15,6 +15,14 @@ const GROUPS: { name: string; tools: [string, string][] }[] = [
     ],
   },
   {
+    name: "Proyek",
+    tools: [
+      ["jorgtech_project_list", "Daftar proyek di dashboard dan hasil di dalamnya"],
+      ["jorgtech_project_create", "Buat proyek (folder hasil) baru"],
+      ["jorgtech_save_result", "Simpan hasil final (HTML, dokumen, tabel, gambar) ke folder proyek"],
+    ],
+  },
+  {
     name: "Alat & studio",
     tools: [
       ["jorgtech_list_tools", "Daftar alat cepat beserta kolom isiannya"],

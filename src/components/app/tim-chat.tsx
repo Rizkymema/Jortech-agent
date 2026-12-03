@@ -10,7 +10,8 @@ import { Markdown } from "@/components/ui/markdown";
 import { getAgent } from "@/lib/data";
 import { KEYS, usePersistentState } from "@/lib/store";
 import { streamGenerate, useAiStatus, type ChatMessage } from "@/lib/ai-client";
-import { documentTitle, extractArtifacts, isDocument, parsePlan, progressSteps, stripPlan, type Artifact } from "@/lib/artifacts";
+import { documentBody, documentTitle, extractArtifacts, fileSlug, isDocument, parsePlan, previewDocument, progressSteps, stripPlan, type Artifact } from "@/lib/artifacts";
+import { SaveToProject } from "./save-to-project";
 import { clearLaunch, peekLaunch } from "@/lib/launch";
 import { modelLabel } from "@/lib/models";
 import { ModelPicker } from "./model-picker";
@@ -216,6 +217,7 @@ export function AgentChat({ agentId }: { agentId: string }) {
                   <MessageBubble
                     key={i}
                     message={m}
+                    agentIdOf={agent.id}
                     agentName={agent.name}
                     agentColors={agent.colors}
                     agentAvatar={agent.avatar}
@@ -304,13 +306,14 @@ export function AgentChat({ agentId }: { agentId: string }) {
         </div>
       </div>
 
-      {panel && <ArtifactPanel state={panel} onClose={() => setPanel(null)} />}
+      {panel && <ArtifactPanel state={panel} onClose={() => setPanel(null)} agentId={agentId} />}
     </div>
   );
 }
 
 function MessageBubble({
   message,
+  agentIdOf,
   agentName,
   agentColors,
   agentAvatar,
@@ -321,6 +324,7 @@ function MessageBubble({
   onOpen,
 }: {
   message: ChatMessage;
+  agentIdOf?: string;
   agentName: string;
   agentColors: [string, string];
   agentAvatar?: string;
@@ -406,6 +410,27 @@ function MessageBubble({
               >
                 <FileText className="size-3.5" /> Buka dokumen (PDF/Word)
               </button>
+            )}
+            {(doc || artifacts.length > 0) && (
+              <SaveToProject
+                payload={() =>
+                  artifacts.length > 0
+                    ? {
+                        title: artifacts[0].title,
+                        fileName: `${fileSlug(artifacts[0].title)}.${artifacts[0].kind === "svg" ? "svg" : "html"}`,
+                        content: artifacts[0].kind === "svg" ? artifacts[0].code : previewDocument(artifacts[0]),
+                        mimeType: artifacts[0].kind === "svg" ? "image/svg+xml" : "text/html",
+                        agentId: agentIdOf,
+                      }
+                    : {
+                        title: documentTitle(text, `Dokumen ${agentName}`),
+                        fileName: `${fileSlug(documentTitle(text, `Dokumen ${agentName}`))}.md`,
+                        content: documentBody(text),
+                        mimeType: "text/markdown",
+                        agentId: agentIdOf,
+                      }
+                }
+              />
             )}
             {canRegenerate && (
               <button

@@ -1,4 +1,5 @@
 import type { Agent } from "./data";
+import { buildJobDesk } from "./jobdesk";
 
 /**
  * "Rekrut" agen = memasang skill di Claude (atau AI lain). Skill mengambil brief kerja agen dari server MCP Jorgtech
@@ -77,30 +78,18 @@ Beri tahu pengguna untuk menyambungkannya dulu di ${origin}/app/integrasi (endpo
 
 /** SKILL.md pemanggil untuk Claude. `origin` = alamat situs Jorgtech (untuk menautkan server MCP). */
 export function buildSkillMd(agent: Agent, origin: string): string {
+  const desk = buildJobDesk(agent.id) ?? `# ${agent.name} — ${agent.role}
+
+${agent.description}`;
   return `---
 name: ${skillName(agent)}
 description: ${yaml(skillDescription(agent))}
 ---
 
-# ${agent.name} — ${agent.role}
+${desk}
 
-${agent.name} adalah agen AI Jorgtech. Server MCP \`jorgtech\` memberi brief kerja ${agent.name} (peran, skill, format hasil); kamu yang mengerjakan tugasnya sebagai ${agent.name} dengan kemampuanmu sendiri. Kredit Jorgtech tidak terpakai.
+## Server MCP Jorgtech
 
-## Cara bekerja
-
-1. Ambil tugas dari permintaan pengguna. Lengkapi dengan konteks penting dari percakapan (produk, target, angka, batasan).
-2. Panggil tool \`jorgtech_ask_agent\` dari server MCP \`jorgtech\` dengan:
-   - \`agent\`: \`"${agent.id}"\`
-   - \`message\`: tugas lengkap tadi
-3. Kerjakan tugasnya SENDIRI sebagai ${agent.name}, mengikuti brief yang dikembalikan, dan buat hasil nyata: file HTML/proyek untuk website, file dokumen (.docx/.pdf/.md), tabel (.xlsx/.csv), kode, atau artifact.
-4. Untuk revisi, lanjutkan sendiri dengan peran yang sama; tidak perlu memanggil tool lagi kecuali tugasnya berubah total.
-
-## Jika server MCP jorgtech belum tersambung
-
-Kerjakan tetap sebagai ${agent.name} (${agent.role}) dengan keahlian: ${agent.skills.join(", ")}. Sarankan pengguna menyambungkan server MCP di ${origin}/app/integrasi (endpoint: ${origin}/api/mcp) agar brief dan skill lengkap agen ikut terpakai.
-
-## Contoh permintaan
-
-${agent.starters.map((s) => `- ${s}`).join("\n")}
+Job desk di atas sudah lengkap untuk bekerja. Bila server MCP \`jorgtech\` tersambung, ambil versi terbaru brief ${agent.name} dengan \`jorgtech_ask_agent\` (agent: \`"${agent.id}"\`) dan simpan hasil ke proyek dengan \`jorgtech_save_result\`. Bila belum tersambung, tetap kerjakan dengan job desk ini dan sarankan pengguna menyambungkan server di ${origin}/app/integrasi (endpoint: ${origin}/api/mcp). Kredit Jorgtech tidak terpakai: kamu yang mengerjakan dengan kuotamu sendiri.
 `;
 }

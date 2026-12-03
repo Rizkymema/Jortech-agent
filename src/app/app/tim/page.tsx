@@ -171,7 +171,7 @@ function AgentCard({ agent, recruited, onRecruit }: { agent: Agent; recruited: b
         <div className="mt-3 flex flex-wrap gap-1.5">
           {skills.map((s) => (
             <span key={s.id} className="flex items-center gap-1.5 rounded-md border border-white/[0.08] px-2 py-0.5 text-[11.5px] text-soft">
-              <span className={cn("size-1.5 rounded-full", s.source === "skills.sh" ? "bg-sky" : "bg-amber")} />
+              <span className={cn("size-1.5 rounded-full", s.source === "skills.sh" ? "bg-sky" : s.source === "github" ? "bg-emerald-400" : "bg-amber")} />
               {s.name}
             </span>
           ))}

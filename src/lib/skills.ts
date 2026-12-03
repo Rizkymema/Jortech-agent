@@ -3,12 +3,17 @@
  *  - "skills.sh": skill dari direktori https://www.skills.sh (kita hanya menautkan dan meringkas dengan kata-kata sendiri;
  *    pemasangan aslinya untuk agen coding: `npx skills add <owner/repo> --skill <nama>`).
  *  - "jorgtech": skill buatan Jorgtech untuk fungsi yang tidak ada padanannya di skills.sh.
+ *  - "github": repo GitHub (pustaka motion Gading) yang ditarik langsung saat membuat video.
  * `guide` disisipkan ke system prompt agen (lihat personas.ts), jadi skill benar-benar membentuk jawaban.
  */
+import { MOTION_REPOS } from "./motion-library";
+
 export type Skill = {
   id: string;
   name: string;
-  source: "skills.sh" | "jorgtech";
+  source: "skills.sh" | "jorgtech" | "github";
+  /** Repo GitHub (owner/nama) untuk skill bersumber GitHub; ditarik langsung saat dipakai. */
+  repo?: string;
   /** Path halaman di skills.sh, mis. "coreyhaines31/marketingskills/copywriting". */
   path?: string;
   summary: string;
@@ -17,6 +22,16 @@ export type Skill = {
 
 const sh = (id: string, name: string, path: string, summary: string, guide: string): Skill => ({ id, name, source: "skills.sh", path, summary, guide });
 const jt = (id: string, name: string, summary: string, guide: string): Skill => ({ id, name, source: "jorgtech", summary, guide });
+
+/** Repo pustaka motion (lib/motion-library) sebagai skill bersumber GitHub. */
+const MOTION_SKILLS: Skill[] = MOTION_REPOS.map((r) => ({
+  id: `gh-${r.id}`,
+  name: r.name,
+  source: "github",
+  repo: r.repo,
+  summary: r.what,
+  guide: `Tarik versi terbaru dari github.com/${r.repo} saat membuat video (${r.pull}).${r.note ? ` ${r.note}` : ""}`,
+}));
 
 export const SKILLS: Skill[] = [
   // ================= skills.sh: pemasaran & penjualan =================
@@ -266,6 +281,7 @@ export const SKILLS: Skill[] = [
 
   // Data
   jt("jt-data-dashboard", "Analisis Data & Dashboard", "Dari data mentah ke keputusan.", "Definisikan metrik dengan jelas, tampilkan tren dan perbandingan, dan tulis insight yang menyarankan tindakan."),
+  ...MOTION_SKILLS,
 ];
 
 /** Skill untuk tiap agen (2-4 per agen). Agen yang tidak terdaftar memakai skill bawaan kategorinya. */
@@ -326,7 +342,7 @@ export const AGENT_SKILLS: Record<string, string[]> = {
   pradana: ["jt-decision-matrix", "jt-risk-register", "jt-fpa-modeling"],
 
   // Video
-  gading: ["motion-graphics", "animation-vocabulary", "remotion-captions"],
+  gading: ["motion-graphics", "animation-vocabulary", "remotion-captions", ...MOTION_REPOS.map((r) => `gh-${r.id}`)],
   elang: ["jt-short-video-script", "copywriting", "talking-head-recut"],
   mahesa: ["jt-storyboard-format", "jt-production-planning", "faceless-explainer"],
   embun: ["jt-video-finishing", "remotion-captions", "talking-head-recut"],
@@ -495,5 +511,6 @@ export function skillsForAgent(agentId: string): Skill[] {
 }
 
 export function skillUrl(skill: Skill): string | null {
+  if (skill.source === "github" && skill.repo) return `https://github.com/${skill.repo}`;
   return skill.source === "skills.sh" && skill.path ? `https://www.skills.sh/${skill.path}` : null;
 }

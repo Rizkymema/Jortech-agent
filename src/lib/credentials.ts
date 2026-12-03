@@ -1,4 +1,5 @@
 import { get, put } from "@vercel/blob";
+import { blobRef } from "./blob";
 
 /**
  * Username + kata sandi admin dashboard (hanya di server).
@@ -56,7 +57,7 @@ export function storageReady(): boolean {
 async function readStored(): Promise<CredentialRecord | null> {
   if (!storageReady()) return null;
   try {
-    const res = await get(BLOB_PATH, { access: "private", useCache: false });
+    const res = await get(blobRef(BLOB_PATH), { access: "private", useCache: false });
     if (!res) return null;
     const data = (await new Response(res.stream).json()) as Partial<CredentialRecord>;
     if (typeof data.username === "string" && typeof data.salt === "string" && typeof data.hash === "string" && typeof data.iterations === "number") {

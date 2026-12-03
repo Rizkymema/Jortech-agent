@@ -2,7 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findAgent, routeAgent } from "./agent-router";
 import { agents, tools, type Agent, type ToolDef } from "./data";
+import { buildJobDesk } from "./jobdesk";
 import { getSystemPrompt } from "./personas";
+import { ProjectError, createProject, findProject, listProjects, projectsEnabled, saveResult } from "./project-store";
 import { site } from "./site";
 import { skillsForAgent } from "./skills";
 
@@ -26,11 +28,14 @@ function reply(text: string, isError = false) {
 const HOW_TO =
   "Kerjakan tugas ini SENDIRI sekarang, memakai peran dan pedoman di bawah. Server Jorgtech tidak menjalankan AI untuk tool ini " +
   "(tidak memakai kredit Jorgtech): hasilnya dibuat olehmu dengan kemampuanmu sendiri. Buat hasil nyata (file, artifact, kode) bila bisa. " +
-  "Jangan memanggil tool Jorgtech lagi untuk tugas yang sama; panggil lagi hanya untuk bagian lain yang butuh agen berbeda.";
+  "Jangan memanggil tool Jorgtech lagi untuk tugas yang sama; panggil lagi hanya untuk bagian lain yang butuh agen berbeda. " +
+  "Setelah selesai, simpan setiap hasil final ke proyek Jorgtech dengan jorgtech_save_result (lihat proyek dengan jorgtech_project_list, " +
+  "buat dengan jorgtech_project_create) agar pemilik bisa memantaunya di dashboard.";
 
 /** Brief kerja untuk AI pemanggil: tugas + peran lengkap. */
 function brief(persona: string, heading: string, task: string, note?: string): string {
-  const system = getSystemPrompt(persona, "mcp");
+  // Agen memakai job desk lengkap; alat & studio memakai instruksi ringkasnya.
+  const system = persona.startsWith("agent:") ? buildJobDesk(persona.slice(6)) : getSystemPrompt(persona, "mcp");
   if (!system) return "";
   return [`# Brief kerja: ${heading}`, note ?? "", HOW_TO, `## Tugas\n${task}`, `## Peran & pedoman\n${system}`].filter(Boolean).join("\n\n");
 }
@@ -66,7 +71,8 @@ export function createJorgtechMcpServer(): McpServer {
         "(mis. 'pakai Lingga'), isi `agent`; bila tidak, server memilih agen yang paling cocok. Tool ini mengembalikan BRIEF KERJA " +
         "(peran, skill, format hasil), bukan jawaban jadi: kamu yang mengerjakan tugasnya sendiri dengan peran itu, dan sebisa mungkin " +
         "menghasilkan file/artifact/proyek nyata. Server Jorgtech tidak memakai kredit untuk ini. " +
-        "Tool lain: jorgtech_list_agents (cari agen), jorgtech_ask_agent (brief agen tertentu), jorgtech_run_tool, jorgtech_campaign, jorgtech_storyboard.",
+        "Setiap hasil final disimpan ke folder proyek di dashboard Jorgtech dengan jorgtech_save_result (jorgtech_project_list untuk melihat proyek, " +
+        "jorgtech_project_create untuk membuat). Tool lain: jorgtech_list_agents, jorgtech_ask_agent, jorgtech_run_tool, jorgtech_campaign, jorgtech_storyboard.",
     },
   );
 
@@ -275,6 +281,130 @@ export function createJorgtechMcpServer(): McpServer {
     },
     async ({ logline, genre, mood, format }) =>
       reply(brief("studio:cinema", "Studio Sinema", `Logline: ${logline}\nGenre: ${genre}\nMood: ${mood}\nFormat: ${format}`)),
+  );
+
+  /* ---------------- Proyek: hasil kerja tersimpan di dashboard Jorgtech ---------------- */
+
+  const STORAGE_OFF =
+    "Folder proyek Jorgtech belum aktif (penyimpanan server belum dihubungkan). Beri tahu pengguna untuk menghubungkan Vercel Blob di project Vercel, " +
+    "lalu deploy ulang. Sementara itu, simpan hasil sebagai file di perangkat/percakapan pengguna.";
+
+  const projectError = (error: unknown) => {
+    if (error instanceof ProjectError) return reply(error.message, true);
+    console.error("[mcp:project]", error);
+    return reply("Gagal mengakses penyimpanan proyek Jorgtech.", true);
+  };
+
+  server.registerTool(
+    "jorgtech_project_list",
+    {
+      title: "Daftar proyek Jorgtech",
+      description:
+        "Daftar proyek di dashboard Jorgtech beserta jumlah dan hasil terbarunya. Isi `project` (id atau nama) untuk melihat semua hasil satu proyek. " +
+        "Pakai sebelum menyimpan hasil supaya masuk ke proyek yang benar.",
+      inputSchema: { project: z.string().trim().max(120).optional().describe("Id atau nama proyek untuk melihat semua hasilnya.") },
+      annotations: READ_ONLY,
+    },
+    async ({ project }) => {
+      if (!projectsEnabled()) return reply(STORAGE_OFF, true);
+      try {
+        const list = await listProjects();
+        if (project) {
+          const p = findProject(list, project);
+          if (!p) return reply(`Proyek "${project}" tidak ditemukan.`, true);
+          return reply(
+            JSON.stringify(
+              {
+                id: p.id,
+                name: p.name,
+                description: p.description,
+                status: p.status,
+                results: (p.results ?? []).map((r) => ({ id: r.id, title: r.title, fileName: r.fileName, kind: r.kind, agent: r.agentId, source: r.source, summary: r.summary, createdAt: r.createdAt })),
+              },
+              null,
+              2,
+            ),
+          );
+        }
+        if (!list.length) return reply("Belum ada proyek. Buat dengan jorgtech_project_create.");
+        return reply(
+          JSON.stringify(
+            list.map((p) => ({
+              id: p.id,
+              name: p.name,
+              status: p.status,
+              category: p.category,
+              results: (p.results ?? []).length,
+              latest: (p.results ?? []).slice(0, 3).map((r) => `${r.title} (${r.fileName})`),
+            })),
+            null,
+            2,
+          ),
+        );
+      } catch (error) {
+        return projectError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "jorgtech_project_create",
+    {
+      title: "Buat proyek Jorgtech",
+      description: "Membuat proyek baru di dashboard Jorgtech (folder untuk hasil kerja). Cek dulu dengan jorgtech_project_list agar tidak dobel.",
+      inputSchema: {
+        name: z.string().trim().min(1).max(120).describe("Nama proyek, mis. 'Peluncuran Kopi Senja'."),
+        description: z.string().trim().max(1000).optional().describe("Tujuan proyek dalam 1-2 kalimat."),
+        category: z.string().trim().max(60).optional().describe("Pemasaran, Produk digital, Toko online, Konten, Operasional, atau Lainnya."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async ({ name, description, category }) => {
+      if (!projectsEnabled()) return reply(STORAGE_OFF, true);
+      try {
+        const existing = findProject(await listProjects(), name);
+        if (existing && existing.name.toLowerCase() === name.toLowerCase()) {
+          return reply(`Proyek "${existing.name}" sudah ada (id ${existing.id}). Pakai proyek itu.`);
+        }
+        const p = await createProject({ name, description, category });
+        return reply(`Proyek dibuat: "${p.name}" (id ${p.id}). Simpan hasil ke proyek ini dengan jorgtech_save_result.`);
+      } catch (error) {
+        return projectError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "jorgtech_save_result",
+    {
+      title: "Simpan hasil ke proyek",
+      description:
+        "Menyimpan satu hasil final (halaman HTML, dokumen, tabel, kode, gambar, dll.) ke folder proyek di dashboard Jorgtech supaya pemilik bisa " +
+        "memantau, mempratinjau, dan mengunduhnya. Teks (HTML, Markdown, CSV, JSON, kode) kirim lewat `content`; file biner (gambar, .docx, .xlsx, .pdf) " +
+        "lewat `contentBase64`. Maks 4 MB per file (file biner sekitar 3 MB karena base64).",
+      inputSchema: {
+        project: z.string().trim().min(1).max(120).describe("Id atau nama proyek (dari jorgtech_project_list)."),
+        title: z.string().trim().min(1).max(160).describe("Judul hasil, mis. 'Landing page Kopi Senja v1'."),
+        fileName: z.string().trim().min(1).max(120).describe("Nama file lengkap dengan ekstensi, mis. landing-kopi-senja.html, proposal.md, anggaran.xlsx."),
+        content: z.string().max(4_000_000).optional().describe("Isi file teks."),
+        contentBase64: z.string().max(5_600_000).optional().describe("Isi file biner dalam base64."),
+        mimeType: z.string().trim().max(120).optional().describe("Tipe MIME bila perlu, mis. image/png."),
+        agent: z.string().trim().max(60).optional().describe("Nama atau id agen Jorgtech yang dipakai, mis. Lingga."),
+        summary: z.string().trim().max(600).optional().describe("Ringkasan 1-2 kalimat tentang hasil ini."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async ({ project, title, fileName, content, contentBase64, mimeType, agent, summary }) => {
+      if (!projectsEnabled()) return reply(STORAGE_OFF, true);
+      if (!content && !contentBase64) return reply("Isi file kosong: kirim `content` (teks) atau `contentBase64` (biner).", true);
+      try {
+        const agentId = agent ? findAgent(agent)?.id : undefined;
+        const { project: p, result } = await saveResult({ project, title, fileName, content, contentBase64, mimeType, agentId, summary, source: "mcp" });
+        return reply(`Tersimpan di proyek "${p.name}": ${result.title} (${result.fileName}). Pemilik bisa melihatnya di dashboard Jorgtech → Proyek → ${p.name} → Hasil.`);
+      } catch (error) {
+        return projectError(error);
+      }
+    },
   );
 
   return server;

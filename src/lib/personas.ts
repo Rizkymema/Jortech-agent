@@ -97,7 +97,8 @@ export function getSystemPrompt(persona: string, target: "jorgtech" | "mcp" = "j
           "Tanyakan maksimal satu hal bila info penting kurang; jika masih bisa dikerjakan, buat asumsi yang wajar dan tetap kerjakan."
         : null);
     if (!prompt) return null;
-    const skills = skillsForAgent(id);
+    // Skill bersumber GitHub butuh menjalankan kode (dipakai lewat Claude/MCP), jadi tidak masuk prompt chat situs.
+    const skills = skillsForAgent(id).filter((s) => s.source !== "github" || target === "mcp");
     const skillBlock = skills.length
       ? `\n\n### Skill yang kamu kuasai\n${skills.map((s) => `- **${s.name}**: ${s.guide}`).join("\n")}`
       : "";
@@ -254,4 +255,9 @@ ${FENCE}html
 ${FENCE}
 
 Dengan API key aktif, agen membuat halaman lengkap sesuai brief-mu.`;
+}
+
+/** Fokus kerja agen: prompt khusus agen inti, atau `focus` agen tambahan. */
+export function agentFocus(id: string): string {
+  return AGENT_PROMPTS[id] ?? getAgent(id)?.focus ?? "";
 }

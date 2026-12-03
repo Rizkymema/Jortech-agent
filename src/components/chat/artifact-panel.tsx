@@ -17,7 +17,8 @@ import {
   Tablet,
   X,
 } from "lucide-react";
-import { fileSlug, previewDocument, type Artifact } from "@/lib/artifacts";
+import { SaveToProject } from "@/components/app/save-to-project";
+import { documentBody, fileSlug, previewDocument, type Artifact } from "@/lib/artifacts";
 import { documentHtml, downloadText, exportCsv, exportDocx, exportMarkdown, hasTables, printDocument } from "@/lib/export-doc";
 import { KEYS, usePersistentState } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,11 @@ const DEVICES = [
 ] as const;
 
 /** Panel di samping chat (layar penuh di HP): pratinjau halaman HTML/SVG atau dokumen siap unduh. */
-export function ArtifactPanel({ state, onClose }: { state: PanelState; onClose: () => void }) {
+/**
+ * `fill`: isi penuh wadahnya (dipakai di modal halaman proyek), tanpa pegangan geser.
+ * `agentId`: bila diisi, tampil tombol "Simpan ke proyek" (hasil dari chat agen).
+ */
+export function ArtifactPanel({ state, onClose, fill, agentId }: { state: PanelState; onClose: () => void; fill?: boolean; agentId?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -50,8 +55,10 @@ export function ArtifactPanel({ state, onClose }: { state: PanelState; onClose: 
   return (
     <aside
       className={cn(
-        "@container fixed inset-0 z-[80] flex flex-col bg-[#05070b] lg:relative lg:inset-auto lg:z-auto lg:shrink-0 lg:border-l lg:border-white/[0.06]",
-        width ? "lg:w-[var(--panel-w)]" : "lg:w-[48%]",
+        fill
+          ? "@container relative flex h-full w-full flex-col bg-[#05070b]"
+          : "@container fixed inset-0 z-[80] flex flex-col bg-[#05070b] lg:relative lg:inset-auto lg:z-auto lg:shrink-0 lg:border-l lg:border-white/[0.06]",
+        !fill && (width ? "lg:w-[var(--panel-w)]" : "lg:w-[48%]"),
       )}
       style={width ? ({ "--panel-w": `${width}px` } as React.CSSProperties) : undefined}
       aria-label="Pratinjau hasil"
@@ -63,7 +70,7 @@ export function ArtifactPanel({ state, onClose }: { state: PanelState; onClose: 
         aria-label="Geser untuk mengubah lebar panel"
         title="Geser untuk mengubah lebar · klik dua kali untuk ukuran bawaan"
         tabIndex={0}
-        className="group absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize lg:block"
+        className={cn("group absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize", !fill && "lg:block")}
         onPointerDown={(e) => {
           e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -97,7 +104,11 @@ export function ArtifactPanel({ state, onClose }: { state: PanelState; onClose: 
       </div>
       {/* selama menggeser, iframe tidak boleh menangkap gerakan mouse */}
       {dragging && <div className="fixed inset-0 z-[90] cursor-col-resize" />}
-      {state.kind === "artifact" ? <HtmlArtifact artifact={state.artifact} onClose={onClose} /> : <DocArtifact text={state.text} title={state.title} onClose={onClose} />}
+      {state.kind === "artifact" ? (
+        <HtmlArtifact artifact={state.artifact} onClose={onClose} agentId={agentId} />
+      ) : (
+        <DocArtifact text={state.text} title={state.title} onClose={onClose} agentId={agentId} />
+      )}
     </aside>
   );
 }
@@ -139,7 +150,7 @@ function IconButton({ onClick, label, children, active }: { onClick: () => void;
   );
 }
 
-function HtmlArtifact({ artifact, onClose }: { artifact: Artifact; onClose: () => void }) {
+function HtmlArtifact({ artifact, onClose, agentId }: { artifact: Artifact; onClose: () => void; agentId?: string }) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [device, setDevice] = useState<(typeof DEVICES)[number]["id"]>("desktop");
   const [copied, setCopied] = useState(false);
@@ -162,6 +173,19 @@ function HtmlArtifact({ artifact, onClose }: { artifact: Artifact; onClose: () =
           <Code2 className="size-3.5" /> <span className="hidden @lg:inline">Kode</span>
         </IconButton>
         <span className="mx-1 hidden h-5 w-px bg-white/10 @md:block" />
+        {agentId !== undefined && (
+          <SaveToProject
+            compact
+            className="h-8 rounded-lg px-2"
+            payload={() => ({
+              title: artifact.title,
+              fileName: `${fileSlug(artifact.title)}.${artifact.kind === "svg" ? "svg" : "html"}`,
+              content: artifact.kind === "svg" ? artifact.code : previewDocument(artifact),
+              mimeType: artifact.kind === "svg" ? "image/svg+xml" : "text/html",
+              agentId: agentId || undefined,
+            })}
+          />
+        )}
         <IconButton
           onClick={() => {
             void navigator.clipboard?.writeText(artifact.code).then(() => {
@@ -217,7 +241,7 @@ function HtmlArtifact({ artifact, onClose }: { artifact: Artifact; onClose: () =
   );
 }
 
-function DocArtifact({ text, title, onClose }: { text: string; title: string; onClose: () => void }) {
+function DocArtifact({ text, title, onClose, agentId }: { text: string; title: string; onClose: () => void; agentId?: string }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const html = useMemo(() => documentHtml(text, title), [text, title]);
@@ -226,6 +250,19 @@ function DocArtifact({ text, title, onClose }: { text: string; title: string; on
   return (
     <>
       <PanelHeader icon={<FileText className="size-4" />} title={title} subtitle="Dokumen · siap diunduh" onClose={onClose}>
+        {agentId !== undefined && (
+          <SaveToProject
+            compact
+            className="h-8 rounded-lg px-2"
+            payload={() => ({
+              title,
+              fileName: `${fileSlug(title)}.md`,
+              content: documentBody(text),
+              mimeType: "text/markdown",
+              agentId: agentId || undefined,
+            })}
+          />
+        )}
         <IconButton onClick={() => printDocument(text, title)} label="Simpan PDF">
           <Printer className="size-3.5" /> <span className="hidden @md:inline">PDF</span>
         </IconButton>

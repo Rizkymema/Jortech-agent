@@ -14,7 +14,7 @@ import { cn, createId, formatDate } from "@/lib/utils";
 
 export default function ProjectsPage() {
   const router = useRouter();
-  const { projects, setProjects } = useProjects();
+  const { projects, create } = useProjects();
   const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState<"Semua" | Project["status"]>("Semua");
   const visible = projects.filter((p) => filter === "Semua" || p.status === filter);
@@ -23,7 +23,7 @@ export default function ProjectsPage() {
     <PageContainer>
       <PageHeader
         title="Proyek"
-        description="Satu proyek menyatukan tugas, anggota tim AI, artefak, dan layanan pelanggan untuk satu tujuan."
+        description="Satu proyek menyatukan hasil kerja (dari Jorgtech maupun Claude/AI lain lewat MCP), tugas, tim AI, dan layanan pelanggan."
         actions={
           <button onClick={() => setCreating(true)} className="btn-glow btn-sm">
             <Plus className="size-4" /> Proyek baru
@@ -103,7 +103,7 @@ export default function ProjectsPage() {
         <CreateProjectDialog
           onClose={() => setCreating(false)}
           onCreate={(p) => {
-            setProjects((list) => [p, ...list]);
+            create(p);
             router.push(`/app/proyek/${p.id}`);
           }}
         />

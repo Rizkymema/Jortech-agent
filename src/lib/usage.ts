@@ -1,4 +1,5 @@
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { blobRef } from "./blob";
 import { storageReady } from "./credentials";
 
 /**
@@ -66,7 +67,7 @@ export function sourceOf(persona: string): UsageSource {
 }
 
 async function readWithEtag(month: string): Promise<{ data: MonthUsage; etag: string | null }> {
-  const res = await get(pathFor(month), { access: "private", useCache: false });
+  const res = await get(blobRef(pathFor(month)), { access: "private", useCache: false });
   if (!res || !res.stream) return { data: emptyMonth(month), etag: null };
   const data = (await new Response(res.stream).json()) as MonthUsage;
   return { data: { ...emptyMonth(month), ...data }, etag: res.blob.etag ?? null };

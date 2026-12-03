@@ -8,6 +8,7 @@ import { AgentBanner } from "@/components/app/agent-banner";
 import { HireToProject } from "@/components/app/hire-to-project";
 import { RecruitDialog, useRecruited } from "@/components/app/recruit-dialog";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
+import { Markdown } from "@/components/ui/markdown";
 import { mcpPromptCommand, skillName } from "@/lib/agent-export";
 import { getAgent } from "@/lib/data";
 import { setLaunch } from "@/lib/launch";
@@ -164,7 +165,7 @@ export function AgentProfilePage({ agentId }: { agentId: string }) {
                           rel="noreferrer"
                           className="flex shrink-0 items-center gap-1 rounded-md bg-azure/20 px-2 py-1 text-[11.5px] text-sky hover:underline"
                         >
-                          skills.sh <ExternalLink className="size-3" />
+                          {s.source === "github" ? "GitHub" : "skills.sh"} <ExternalLink className="size-3" />
                         </a>
                       ) : (
                         <span className="shrink-0 rounded-md bg-amber/15 px-2 py-1 text-[11.5px] text-amber">Jorgtech</span>
@@ -204,10 +205,11 @@ export function AgentProfilePage({ agentId }: { agentId: string }) {
   );
 }
 
-/** Job desk: fokus kerja agen + isi SKILL.md pemanggil yang dipasang saat direkrut. */
+/** Job desk lengkap agen (isi SKILL.md yang dipasang saat direkrut), dirender sebagai dokumen. */
 function JobDesk({ agentId, focus }: { agentId: string; focus: string }) {
   const [md, setMd] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [raw, setRaw] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -222,6 +224,9 @@ function JobDesk({ agentId, focus }: { agentId: string; focus: string }) {
     };
   }, [agentId]);
 
+  // Buang frontmatter YAML agar enak dibaca.
+  const body = md?.replace(/^---[\s\S]*?---\s*/, "") ?? null;
+
   return (
     <div className="space-y-6">
       <section>
@@ -229,9 +234,15 @@ function JobDesk({ agentId, focus }: { agentId: string; focus: string }) {
         <p className="mt-2 text-[15px] leading-relaxed text-soft">{focus}</p>
       </section>
       <section>
-        <div className="flex items-center justify-between">
-          <h2 className="text-[12px] uppercase tracking-[0.08em] text-muted">SKILL.md (dipasang saat direkrut)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[12px] uppercase tracking-[0.08em] text-muted">Job desk lengkap · SKILL.md</h2>
           <div className="flex gap-1">
+            <button
+              onClick={() => setRaw((v) => !v)}
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-white/5 hover:text-white"
+            >
+              {raw ? "Tampilan dokumen" : "Lihat SKILL.md"}
+            </button>
             <button
               onClick={() => {
                 if (!md) return;
@@ -252,11 +263,17 @@ function JobDesk({ agentId, focus }: { agentId: string; focus: string }) {
             </a>
           </div>
         </div>
-        <pre className="mt-2 max-h-[460px] overflow-auto whitespace-pre-wrap rounded-2xl border border-white/[0.08] bg-black/50 p-4 font-mono text-[12px] leading-relaxed text-soft">
-          {md ?? "Memuat..."}
-        </pre>
+        {raw || !body ? (
+          <pre className="mt-2 max-h-[560px] overflow-auto whitespace-pre-wrap rounded-2xl border border-white/[0.08] bg-black/50 p-4 font-mono text-[12px] leading-relaxed text-soft">
+            {md ?? "Memuat..."}
+          </pre>
+        ) : (
+          <div className="mt-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 md:p-7">
+            <Markdown text={body} />
+          </div>
+        )}
         <p className="mt-2 text-[12px] text-muted">
-          Skill ini mengambil brief agen dari server MCP Jorgtech; Claude/AI-mu yang mengerjakan, tanpa memakai kredit Jorgtech.
+          Dipasang saat agen direkrut ke Claude/AI lain, dan dipakai sebagai brief lewat MCP. AI-mu yang mengerjakan, tanpa memakai kredit Jorgtech.
         </p>
       </section>
     </div>
