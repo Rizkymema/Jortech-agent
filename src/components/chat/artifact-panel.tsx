@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Code2,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { fileSlug, previewDocument, type Artifact } from "@/lib/artifacts";
 import { documentHtml, downloadText, exportCsv, exportDocx, exportMarkdown, hasTables, printDocument } from "@/lib/export-doc";
+import { KEYS, usePersistentState } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export type PanelState = { kind: "artifact"; artifact: Artifact } | { kind: "doc"; text: string; title: string };
@@ -37,28 +38,85 @@ export function ArtifactPanel({ state, onClose }: { state: PanelState; onClose: 
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // Lebar panel di layar lebar: bisa digeser lewat garis di tepi kiri, diingat di browser.
+  const [savedWidth, setSavedWidth] = usePersistentState<number>(KEYS.panelWidth, 0);
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const dragging = dragWidth !== null;
+  const width = dragWidth ?? savedWidth;
+  const latest = useRef(0);
+
+  const clamp = (w: number) => Math.round(Math.min(Math.max(w, MIN_PANEL), Math.max(MIN_PANEL, window.innerWidth - MIN_CHAT)));
+
   return (
     <aside
-      className="fixed inset-0 z-[80] flex flex-col bg-[#05070b] lg:static lg:z-auto lg:w-[52%] lg:max-w-[880px] lg:shrink-0 lg:border-l lg:border-white/[0.06]"
+      className={cn(
+        "@container fixed inset-0 z-[80] flex flex-col bg-[#05070b] lg:relative lg:inset-auto lg:z-auto lg:shrink-0 lg:border-l lg:border-white/[0.06]",
+        width ? "lg:w-[var(--panel-w)]" : "lg:w-[48%]",
+      )}
+      style={width ? ({ "--panel-w": `${width}px` } as React.CSSProperties) : undefined}
       aria-label="Pratinjau hasil"
     >
+      {/* pegangan geser (layar lebar) */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Geser untuk mengubah lebar panel"
+        title="Geser untuk mengubah lebar · klik dua kali untuk ukuran bawaan"
+        tabIndex={0}
+        className="group absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize lg:block"
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          latest.current = clamp(window.innerWidth - e.clientX);
+          setDragWidth(latest.current);
+        }}
+        onPointerMove={(e) => {
+          if (!dragging) return;
+          latest.current = clamp(window.innerWidth - e.clientX);
+          setDragWidth(latest.current);
+        }}
+        onPointerUp={() => {
+          if (!dragging) return;
+          setSavedWidth(latest.current);
+          setDragWidth(null);
+        }}
+        onDoubleClick={() => setSavedWidth(0)}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          const current = width || e.currentTarget.parentElement!.getBoundingClientRect().width;
+          setSavedWidth(clamp(current + (e.key === "ArrowLeft" ? 40 : -40)));
+        }}
+      >
+        <span
+          className={cn(
+            "absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors",
+            dragging ? "bg-sky" : "bg-transparent group-hover:bg-sky/60 group-focus-visible:bg-sky/60",
+          )}
+        />
+      </div>
+      {/* selama menggeser, iframe tidak boleh menangkap gerakan mouse */}
+      {dragging && <div className="fixed inset-0 z-[90] cursor-col-resize" />}
       {state.kind === "artifact" ? <HtmlArtifact artifact={state.artifact} onClose={onClose} /> : <DocArtifact text={state.text} title={state.title} onClose={onClose} />}
     </aside>
   );
 }
 
+const MIN_PANEL = 360;
+const MIN_CHAT = 380;
+
 function PanelHeader({ icon, title, subtitle, onClose, children }: { icon: React.ReactNode; title: string; subtitle: string; onClose: () => void; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+    <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.05] text-soft">{icon}</span>
+        <span className="hidden size-8 shrink-0 place-items-center rounded-lg bg-white/[0.05] text-soft @xl:grid">{icon}</span>
         <div className="min-w-0">
-          <div className="truncate text-[14px] text-white">{title}</div>
-          <div className="text-[11.5px] text-muted">{subtitle}</div>
+          <div className="truncate text-[14px] text-white" title={title}>{title}</div>
+          <div className="truncate text-[11.5px] text-muted">{subtitle}</div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1">{children}</div>
-      <button onClick={onClose} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white" aria-label="Tutup pratinjau">
+      <div className="flex shrink-0 items-center gap-0.5">{children}</div>
+      <button onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white" aria-label="Tutup pratinjau" title="Tutup (Esc)">
         <X className="size-4" />
       </button>
     </div>
@@ -72,7 +130,7 @@ function IconButton({ onClick, label, children, active }: { onClick: () => void;
       title={label}
       aria-label={label}
       className={cn(
-        "flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] transition",
+        "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[12.5px] transition",
         active ? "bg-white text-black" : "text-soft hover:bg-white/[0.06] hover:text-white",
       )}
     >
@@ -94,16 +152,16 @@ function HtmlArtifact({ artifact, onClose }: { artifact: Artifact; onClose: () =
       <PanelHeader
         icon={<Eye className="size-4" />}
         title={artifact.title}
-        subtitle={artifact.kind === "svg" ? "Gambar SVG" : "Halaman HTML · pratinjau langsung"}
+        subtitle={artifact.kind === "svg" ? "Gambar SVG" : "Halaman HTML"}
         onClose={onClose}
       >
         <IconButton onClick={() => setTab("preview")} label="Pratinjau" active={tab === "preview"}>
-          <Eye className="size-3.5" /> Pratinjau
+          <Eye className="size-3.5" /> <span className="hidden @lg:inline">Pratinjau</span>
         </IconButton>
         <IconButton onClick={() => setTab("code")} label="Kode" active={tab === "code"}>
-          <Code2 className="size-3.5" /> Kode
+          <Code2 className="size-3.5" /> <span className="hidden @lg:inline">Kode</span>
         </IconButton>
-        <span className="mx-1 h-5 w-px bg-white/10" />
+        <span className="mx-1 hidden h-5 w-px bg-white/10 @md:block" />
         <IconButton
           onClick={() => {
             void navigator.clipboard?.writeText(artifact.code).then(() => {
@@ -135,7 +193,7 @@ function HtmlArtifact({ artifact, onClose }: { artifact: Artifact; onClose: () =
           <div className="flex items-center justify-center gap-1 border-b border-white/[0.06] py-1.5">
             {DEVICES.map((d) => (
               <IconButton key={d.id} onClick={() => setDevice(d.id)} label={d.label} active={device === d.id}>
-                <d.icon className="size-3.5" /> <span className="hidden sm:inline">{d.label}</span>
+                <d.icon className="size-3.5" /> <span className="hidden @md:inline">{d.label}</span>
               </IconButton>
             ))}
           </div>
@@ -169,7 +227,7 @@ function DocArtifact({ text, title, onClose }: { text: string; title: string; on
     <>
       <PanelHeader icon={<FileText className="size-4" />} title={title} subtitle="Dokumen · siap diunduh" onClose={onClose}>
         <IconButton onClick={() => printDocument(text, title)} label="Simpan PDF">
-          <Printer className="size-3.5" /> PDF
+          <Printer className="size-3.5" /> <span className="hidden @md:inline">PDF</span>
         </IconButton>
         <IconButton
           onClick={() => {
@@ -178,15 +236,15 @@ function DocArtifact({ text, title, onClose }: { text: string; title: string; on
           }}
           label="Unduh Word (.docx)"
         >
-          <FileType2 className="size-3.5" /> {busy ? "Membuat..." : "Word"}
+          <FileType2 className="size-3.5" /> <span className="hidden @md:inline">{busy ? "Membuat..." : "Word"}</span>
         </IconButton>
         {tables && (
           <IconButton onClick={() => exportCsv(text, title)} label="Unduh tabel (CSV/Excel)">
-            <Sheet className="size-3.5" /> Excel
+            <Sheet className="size-3.5" /> <span className="hidden @md:inline">Excel</span>
           </IconButton>
         )}
         <IconButton onClick={() => exportMarkdown(text, title)} label="Unduh Markdown">
-          <Download className="size-3.5" /> .md
+          <Download className="size-3.5" /> <span className="hidden @md:inline">.md</span>
         </IconButton>
         <IconButton
           onClick={() => {

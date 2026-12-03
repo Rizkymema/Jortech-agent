@@ -223,7 +223,8 @@ function UserCard() {
       <button
         onClick={() => {
           setUser(null);
-          router.push("/masuk");
+          // Hapus juga cookie sesi login admin (bila login dashboard diaktifkan).
+          void fetch("/api/auth/logout", { method: "POST" }).finally(() => router.push("/masuk"));
         }}
         className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white"
         aria-label="Keluar"

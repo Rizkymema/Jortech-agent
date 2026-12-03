@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Coins, LayoutDashboard, Search } from "lucide-react";
+import { ChevronDown, Coins, LayoutDashboard, PanelLeftClose, Search } from "lucide-react";
 import { useRecruited } from "@/components/app/recruit-dialog";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { Logo } from "@/components/ui/logo";
 import type { ChatMessage } from "@/lib/ai-client";
+import { stripPlan } from "@/lib/artifacts";
 import { agents, type Agent } from "@/lib/data";
 import { KEYS, NO_USER, START_CREDITS, usePersistentState, type User } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
   const [filter, setFilter] = useState<Filter>("semua");
   const [category, setCategory] = useState(categories[0]);
   const [historyIds, setHistoryIds] = useState<string[]>([]);
+  const [sidebarHidden, setSidebarHidden] = usePersistentState<boolean>(KEYS.chatSidebarHidden, false);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,13 +55,25 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
       {/* daftar agen */}
       <aside
         className={cn(
-          "w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#05070b] lg:flex lg:w-[340px]",
+          "w-full shrink-0 flex-col border-r border-white/[0.06] bg-[#05070b] lg:w-[320px]",
           activeId ? "hidden" : "flex",
+          // Di layar lebar daftar agen bisa disembunyikan (tombol di sini dan di header chat).
+          activeId && sidebarHidden ? "lg:hidden" : "lg:flex",
         )}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-4">
           <Logo href="/app" />
           <div className="flex items-center gap-1.5">
+            {activeId && (
+              <button
+                onClick={() => setSidebarHidden(true)}
+                className="hidden size-9 place-items-center rounded-lg border border-white/10 text-muted hover:text-white lg:grid"
+                aria-label="Sembunyikan daftar agen"
+                title="Sembunyikan daftar agen"
+              >
+                <PanelLeftClose className="size-4" />
+              </button>
+            )}
             <Link
               href="/app"
               className="grid size-9 place-items-center rounded-lg border border-white/10 text-muted hover:text-white"
@@ -104,18 +118,21 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
                 {label}
               </button>
             ))}
+          </div>
+          <div className="relative">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="ml-auto h-7 max-w-[120px] truncate rounded-full border border-white/10 bg-transparent px-2 text-[12px] text-soft"
+              className="h-9 w-full appearance-none truncate rounded-xl border border-white/10 bg-white/[0.03] pl-3 pr-9 text-[13px] text-soft outline-none hover:border-white/20 focus:border-sky/50"
               aria-label="Kategori"
             >
               {categories.map((c) => (
                 <option key={c} value={c} className="bg-black">
-                  {c}
+                  {c === categories[0] ? "Semua kategori" : c}
                 </option>
               ))}
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           </div>
         </div>
 
@@ -146,7 +163,7 @@ function AgentRow({ agent, active }: { agent: Agent; active: boolean }) {
     if (active) ref.current?.scrollIntoView({ block: "nearest" });
   }, [active]);
   const last = messages[messages.length - 1];
-  const preview = last ? `${last.role === "user" ? "Kamu: " : ""}${last.content.replace(/[#*_>`]/g, "").replace(/\s+/g, " ").trim()}` : "Belum ada chat";
+  const preview = last ? `${last.role === "user" ? "Kamu: " : ""}${stripPlan(last.content).replace(/[#*_>`]/g, "").replace(/\s+/g, " ").trim()}` : "Belum ada chat";
 
   return (
     <li>

@@ -33,7 +33,27 @@ type Client = { id: string; label: string; intro: string; snippets: { label: str
 
 function clientsFor(endpoint: string): Client[] {
   const json = (value: unknown) => JSON.stringify(value, null, 2);
+  const origin = endpoint.replace(/\/api\/mcp\/?$/, "");
   return [
+    {
+      id: "oauth",
+      label: "Gemini & web",
+      intro:
+        "Gemini, ChatGPT, claude.ai, dan aplikasi lain yang mewajibkan OAuth: cukup masukkan URL server. Aplikasi akan membuka halaman izin Jorgtech; ketik MCP_API_KEY lalu klik Izinkan. Bila aplikasi meminta data OAuth manual, pakai isian kedua.",
+      snippets: [
+        { label: "URL server MCP", code: endpoint },
+        {
+          label: "Isian OAuth manual (bila diminta)",
+          code: [
+            `Client ID:          jorgtech`,
+            `Client secret:      <MCP_API_KEY>`,
+            `Authorization URL:  ${origin}/api/oauth/authorize`,
+            `Token URL:          ${origin}/api/oauth/token`,
+            `Scope:              mcp`,
+          ].join("\n"),
+        },
+      ],
+    },
     {
       id: "code",
       label: "Claude Code",
@@ -85,7 +105,7 @@ function clientsFor(endpoint: string): Client[] {
 
 export function McpGuide({ endpoint }: { endpoint: string }) {
   const [open, setOpen] = useState<string | null>(GROUPS[0].name);
-  const [clientId, setClientId] = useState("code");
+  const [clientId, setClientId] = useState("oauth");
   const clients = clientsFor(endpoint);
   const client = clients.find((c) => c.id === clientId) ?? clients[0];
   const total = GROUPS.reduce((s, g) => s + g.tools.length, 0);
@@ -94,7 +114,7 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
     <div className="mt-10 grid gap-6 lg:grid-cols-2">
       <section>
         <h3 className="text-[18px] text-white">Sambungkan dari klien MCP</h3>
-        <div role="tablist" aria-label="Klien MCP" className="mt-4 flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+        <div role="tablist" aria-label="Klien MCP" className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 sm:grid-cols-4">
           {clients.map((c) => (
             <button
               key={c.id}
@@ -102,7 +122,7 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
               aria-selected={c.id === clientId}
               onClick={() => setClientId(c.id)}
               className={cn(
-                "flex-1 rounded-lg px-3 py-2 text-[13px] transition",
+                "rounded-lg px-3 py-2 text-[13px] transition",
                 c.id === clientId ? "bg-white text-black" : "text-soft hover:text-white",
               )}
             >
@@ -116,7 +136,7 @@ export function McpGuide({ endpoint }: { endpoint: string }) {
         ))}
         <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
           Ganti <code className="rounded bg-white/[0.06] px-1 py-0.5 font-mono text-[11.5px] text-sky">&lt;MCP_API_KEY&gt;</code> dengan kunci
-          yang kamu pasang di server. Konektor web claude.ai memakai OAuth yang belum didukung; pakai klien di atas.
+          yang kamu pasang di server. Koneksi OAuth berlaku 90 hari dan diperbarui otomatis; ganti MCP_API_KEY untuk mencabut semua koneksi.
         </p>
       </section>
 

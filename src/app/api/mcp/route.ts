@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { isAuthorized, mcpEnabled } from "@/lib/mcp-auth";
+import { isAuthorized, mcpEnabled, tokenFrom } from "@/lib/mcp-auth";
+import { CORS, accessTokenValid, originOf, resourceMetadataUrl } from "@/lib/oauth";
 import { createJorgtechMcpServer } from "@/lib/mcp-server";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -15,15 +16,19 @@ const rpcError = (status: number, code: number, message: string, headers?: Recor
 /**
  * Server MCP lewat Streamable HTTP (stateless, balasan JSON).
  * Klien: Claude Code, Claude Desktop (lewat mcp-remote), Cursor, dan klien MCP lain.
- * Setiap permintaan wajib membawa `Authorization: Bearer <MCP_API_KEY>` (atau `X-API-Key`).
+ * Setiap permintaan wajib membawa `Authorization: Bearer <MCP_API_KEY>` (atau `X-API-Key`), atau access token OAuth
+ * untuk klien yang mewajibkan OAuth (Gemini, ChatGPT, Claude.ai).
  */
 async function handle(request: Request): Promise<Response> {
   if (!mcpEnabled()) {
     return rpcError(503, -32000, "MCP belum diaktifkan. Isi environment variable MCP_API_KEY di server, lalu deploy ulang.");
   }
-  if (!isAuthorized(request)) {
-    return rpcError(401, -32001, "Tidak diizinkan. Kirim header Authorization: Bearer <MCP_API_KEY>.", {
-      "WWW-Authenticate": 'Bearer realm="Jorgtech MCP"',
+  const origin = originOf(request);
+  if (!isAuthorized(request) && !accessTokenValid(tokenFrom(request), origin)) {
+    // Header ini memberi tahu klien OAuth (Gemini, ChatGPT, Claude.ai) di mana menemukan server otorisasi.
+    return rpcError(401, -32001, "Tidak diizinkan. Hubungkan lewat OAuth atau kirim header Authorization: Bearer <MCP_API_KEY>.", {
+      ...CORS,
+      "WWW-Authenticate": `Bearer realm="Jorgtech MCP", resource_metadata="${resourceMetadataUrl(origin)}", scope="mcp"`,
     });
   }
 
@@ -56,4 +61,5 @@ export const POST = handle;
 // Tanpa ini, GET akan membuka aliran SSE yang menahan satu fungsi serverless selama maxDuration.
 const methodNotAllowed = () => new Response(null, { status: 405, headers: { Allow: "POST" } });
 export const GET = methodNotAllowed;
+export const OPTIONS = () => new Response(null, { status: 204, headers: CORS });
 export const DELETE = methodNotAllowed;

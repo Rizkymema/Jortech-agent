@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUp, Check, Copy, Eye, FileText, RotateCcw, Square, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, Copy, Eye, FileText, PanelLeftOpen, RotateCcw, Square, Trash2 } from "lucide-react";
 import { ArtifactPanel, type PanelState } from "@/components/chat/artifact-panel";
 import { WorkProgress, useElapsed } from "@/components/chat/work-progress";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
@@ -24,7 +24,21 @@ export function AgentChat({ agentId }: { agentId: string }) {
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [panel, setPanel] = useState<PanelState | null>(null);
+  const [panel, setPanelState] = useState<PanelState | null>(null);
+  const [sidebarHidden, setSidebarHidden] = usePersistentState<boolean>(KEYS.chatSidebarHidden, false);
+  // Seperti Claude: saat pratinjau dibuka, daftar agen disembunyikan agar ruang kerja lega;
+  // saat ditutup, kembali seperti semula.
+  const sidebarBeforePanel = useRef<boolean | null>(null);
+  const setPanel = (next: PanelState | null) => {
+    if (next && !panel) {
+      sidebarBeforePanel.current = sidebarHidden;
+      setSidebarHidden(true);
+    } else if (!next && panel && sidebarBeforePanel.current !== null) {
+      setSidebarHidden(sidebarBeforePanel.current);
+      sidebarBeforePanel.current = null;
+    }
+    setPanelState(next);
+  };
   const [replyMode, setMode] = useState<"live" | "demo" | null>(null);
   const status = useAiStatus();
   // Lencana memakai mode balasan terakhir; sebelum ada balasan, pakai status dari server.
@@ -123,12 +137,22 @@ export function AgentChat({ agentId }: { agentId: string }) {
 
   return (
     <div className="flex h-full min-w-0 flex-1">
-      <div className="flex h-full min-w-0 flex-1 flex-col">
+      <div className="@container flex h-full min-w-0 flex-1 flex-col">
         {/* header agen */}
-        <div className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-3 md:px-6">
-          <Link href="/chat" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white lg:hidden" aria-label="Kembali ke daftar agen">
+        <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-3 @2xl:gap-3 @2xl:px-6">
+          <Link href="/chat" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white lg:hidden" aria-label="Kembali ke daftar agen">
             <ArrowLeft className="size-4" />
           </Link>
+          {sidebarHidden && (
+            <button
+              onClick={() => setSidebarHidden(false)}
+              className="hidden size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white lg:grid"
+              aria-label="Tampilkan daftar agen"
+              title="Tampilkan daftar agen"
+            >
+              <PanelLeftOpen className="size-4" />
+            </button>
+          )}
           <Link href={`/app/tim/${agent.id}`} className="flex min-w-0 flex-1 items-center gap-3" title={`Profil ${agent.name}`}>
             <AgentAvatar name={agent.name} colors={agent.colors} src={agent.avatar} size="md" />
             <div className="min-w-0">
@@ -143,7 +167,7 @@ export function AgentChat({ agentId }: { agentId: string }) {
           {mode && (
             <span
               className={cn(
-                "hidden rounded-md px-2 py-1 text-[11.5px] sm:inline",
+                "hidden shrink-0 rounded-md px-2 py-1 text-[11.5px] @xl:inline",
                 mode === "live" ? "bg-emerald-400/15 text-emerald-300" : "bg-amber/15 text-amber",
               )}
             >
@@ -158,9 +182,10 @@ export function AgentChat({ agentId }: { agentId: string }) {
                 setMode(null);
                 setPanel(null);
               }}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] text-muted hover:bg-white/5 hover:text-white"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] text-muted hover:bg-white/5 hover:text-white"
+              title="Bersihkan percakapan"
             >
-              <Trash2 className="size-3.5" /> <span className="hidden sm:inline">Bersihkan</span>
+              <Trash2 className="size-3.5" /> <span className="hidden @lg:inline">Bersihkan</span>
             </button>
           )}
         </div>

@@ -96,6 +96,10 @@ export const KEYS = {
   credits: "jt:credits",
   /** Model Claude pilihan pengguna; string kosong berarti pakai bawaan server. */
   model: "jt:model",
+  /** Daftar agen di halaman chat disembunyikan (layar lebar). */
+  chatSidebarHidden: "jt:chat-sidebar-hidden",
+  /** Lebar panel pratinjau (px) pilihan pengguna; 0 = bawaan. */
+  panelWidth: "jt:panel-width",
   /** Id agen yang sudah direkrut (dipasang sebagai skill pemanggil MCP di Claude/AI lain). */
   recruited: "jt:recruited",
   transactions: "jt:transactions",

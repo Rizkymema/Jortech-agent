@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Aurora } from "@/components/ui/aurora";
 import { Logo, LogoMark } from "@/components/ui/logo";
@@ -17,17 +17,64 @@ export function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const isSignup = mode === "daftar";
+  // Login sungguhan (username + password dari server) bila DASHBOARD_USERNAME/PASSWORD diisi di server.
+  const [required, setRequired] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/status", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ required?: boolean }>) : null))
+      .then((d) => {
+        if (alive) setRequired(Boolean(d?.required));
+      })
+      .catch(() => {
+        if (alive) setRequired(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const isSignup = mode === "daftar" && required === false;
+  const locked = required === true;
+
+  /** Tujuan setelah masuk (?lanjut=/chat/arka), hanya alamat di situs ini. */
+  function nextPath() {
+    const next = new URLSearchParams(window.location.search).get("lanjut") ?? "";
+    return next.startsWith("/") && !next.startsWith("//") ? next : "/app";
+  }
 
   function finish(user: User) {
     setLoading(true);
     setUser(user);
-    router.push("/app");
+    router.push(nextPath());
+  }
+
+  async function submitLocked() {
+    if (!name.trim() || !password) return setError("Isi username dan kata sandi.");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: name, password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; username?: string };
+      if (!res.ok) {
+        setLoading(false);
+        return setError(data.error ?? "Gagal masuk.");
+      }
+      setUser({ name: data.username ?? name.trim(), email: "Admin dashboard", provider: "email" });
+      // Muat ulang penuh agar proxy membaca cookie sesi yang baru.
+      window.location.assign(nextPath());
+    } catch {
+      setLoading(false);
+      setError("Tidak bisa menghubungi server.");
+    }
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (locked) return void submitLocked();
     if (isSignup && name.trim().length < 2) return setError("Isi nama lengkapmu.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Format email belum benar.");
     if (password.length < 8) return setError("Kata sandi minimal 8 karakter.");
@@ -49,36 +96,52 @@ export function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
           <LogoMark className="size-8" />
         </div>
         <h1 className="mt-5 text-center text-[24px] font-normal tracking-[-0.01em] text-white">
-          {isSignup ? "Buat akun baru" : "Selamat datang kembali"}
+          {isSignup ? "Buat akun baru" : locked ? "Masuk ke dashboard" : "Selamat datang kembali"}
         </h1>
         <p className="mt-1.5 text-center text-[14px] text-muted">
-          {isSignup ? "Mulai bangun tim agen AI-mu dalam 5 menit." : "Masuk untuk lanjut ke workspace-mu."}
+          {isSignup ? "Mulai bangun tim agen AI-mu dalam 5 menit." : locked ? "Pakai username dan kata sandi admin." : "Masuk untuk lanjut ke workspace-mu."}
         </p>
 
-        <button
-          type="button"
-          onClick={() => finish({ name: "Pengguna Google", email: "pengguna@gmail.com", provider: "google" })}
-          className="btn-light mt-7 w-full"
-        >
-          <GoogleIcon /> Lanjut dengan Google
-        </button>
+        {locked ? (
+          <div className="mt-7" />
+        ) : (
+          <>
+            <button
+              type="button"
+              disabled={required === null}
+              onClick={() => finish({ name: "Pengguna Google", email: "pengguna@gmail.com", provider: "google" })}
+              className="btn-light mt-7 w-full"
+            >
+              <GoogleIcon /> Lanjut dengan Google
+            </button>
 
-        <div className="my-6 flex items-center gap-3 text-[12px] text-muted">
-          <span className="hairline flex-1" /> atau dengan email <span className="hairline flex-1" />
-        </div>
+            <div className="my-6 flex items-center gap-3 text-[12px] text-muted">
+              <span className="hairline flex-1" /> atau dengan email <span className="hairline flex-1" />
+            </div>
+          </>
+        )}
 
         <form onSubmit={submit} className="space-y-3.5" noValidate>
-          {isSignup && (
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama lengkap" className="input" autoComplete="name" />
+          {(isSignup || locked) && (
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={locked ? "Username" : "Nama lengkap"}
+              className="input"
+              autoComplete={locked ? "username" : "name"}
+              autoFocus={locked}
+            />
           )}
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            type="email"
-            className="input"
-            autoComplete="email"
-          />
+          {!locked && (
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              type="email"
+              className="input"
+              autoComplete="email"
+            />
+          )}
           <div className="relative">
             <input
               value={password}
@@ -98,21 +161,30 @@ export function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
             </button>
           </div>
           {error && <p className="text-[13px] text-red-300">{error}</p>}
-          <button type="submit" disabled={loading} className="btn-glow w-full">
+          <button type="submit" disabled={loading || required === null} className="btn-glow w-full">
             {loading ? "Memproses..." : isSignup ? "Buat akun" : "Masuk"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-[13.5px] text-muted">
-          {isSignup ? "Sudah punya akun? " : "Belum punya akun? "}
-          <Link href={isSignup ? "/masuk" : "/daftar"} className="text-sky hover:underline">
-            {isSignup ? "Masuk" : "Daftar gratis"}
-          </Link>
-        </p>
-        <p className="mt-4 text-center text-[11.5px] leading-relaxed text-muted/80">
-          Versi demo: login belum tersambung ke server. Hanya nama dan email yang disimpan di browser ini, kata sandi
-          tidak disimpan.
-        </p>
+        {locked ? (
+          <p className="mt-6 text-center text-[11.5px] leading-relaxed text-muted/80">
+            Akses dashboard sementara khusus admin. Username dan kata sandi bisa diganti di menu Akun & keamanan
+            setelah masuk.
+          </p>
+        ) : (
+          <>
+            <p className="mt-6 text-center text-[13.5px] text-muted">
+              {isSignup ? "Sudah punya akun? " : "Belum punya akun? "}
+              <Link href={isSignup ? "/masuk" : "/daftar"} className="text-sky hover:underline">
+                {isSignup ? "Masuk" : "Daftar gratis"}
+              </Link>
+            </p>
+            <p className="mt-4 text-center text-[11.5px] leading-relaxed text-muted/80">
+              Versi demo: login belum tersambung ke server. Hanya nama dan email yang disimpan di browser ini, kata sandi
+              tidak disimpan.
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
