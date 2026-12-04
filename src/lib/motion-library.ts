@@ -1,6 +1,6 @@
 /**
- * Pustaka motion untuk Gading (Spesialis Motion Graphics): repo GitHub yang ditarik LANGSUNG saat membuat video.
- * Isi tiap entri diperiksa dari README/daftar SKILL.md repo aslinya (Desember 2026). Versi terbaru selalu diambil dari repo.
+ * Pustaka motion untuk Gading (Spesialis Motion Graphics): repo GitHub yang dipakai saat membuat video, diambil versi terkunci lewat jorgtech_get_skill.
+ * Isi tiap entri diperiksa dari README/daftar SKILL.md repo aslinya (Desember 2026). Versi DIKUNCI di skills/registry.json (commit SHA); pembaruan hanya lewat scripts/update-skills.mjs + review manual.
  */
 
 export type MotionRepo = {
@@ -12,12 +12,19 @@ export type MotionRepo = {
   what: string;
   /** Isi penting (nama skill/gaya/blok) supaya agen tahu apa yang bisa ditarik. */
   inside?: string;
-  /** Cara menarik/memasang terbaru. */
+  /** Petunjuk pemakaian. Isi skill selalu diambil versi terkunci lewat jorgtech_get_skill, bukan dari GitHub langsung. */
   pull: string;
   note?: string;
+  /** Pola file (relatif ke repo) yang dikunci/disalin oleh scripts/vendor-skills.mjs. Kosong = pustaka/alat (metadata saja). */
+  files?: string[];
+  /** Nama paket untuk mengunci versi pustaka. */
+  pkg?: { npm?: string; pip?: string };
 };
 
-const raw = (repo: string, branch: string, path: string) => `https://raw.githubusercontent.com/${repo}/${branch}/${path}`;
+/** Petunjuk baku: ambil versi terkunci dari registry skill Jorgtech. */
+const getSkill = (id: string) => `Ambil versi terkunci: jorgtech_get_skill("gh-${id}") (tanpa 'bagian' untuk isi utama dan daftar bagian).`;
+/** Petunjuk baku untuk pustaka: pasang versi yang dikunci di registry. */
+const lib = (id: string, install: string) => `${install} dengan versi terkunci dari jorgtech_get_skill("gh-${id}").`;
 
 export const MOTION_REPOS: MotionRepo[] = [
   {
@@ -27,8 +34,9 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Sebelas skill animasi reels tanpa footage: penjelas kartun 3D 'what if', stick figure, garis minimal, rute peta 3D, exploded view, grafik garis, low-poly PS1, voxel ala Minecraft, luar angkasa vektor datar, dan line art.",
     inside: "/zach-d-films, /zach-3d-films, /stick-figure, /minimalistic-graphics, /map-route, /breakdown, /graph, /low-poly, /minecraft, /kurzgesagt, /dan-koe (folder skills/<nama>/SKILL.md)",
-    pull: "git clone --depth 1 https://github.com/artemnovitckii/claude-animation-skills.git && ./install.sh (butuh ffmpeg, Node 18+, Python 3.9+). Atau baca satu skill: " + raw("artemnovitckii/claude-animation-skills", "main", "skills/<nama>/SKILL.md"),
+    pull: getSkill("claude-animation-skills"),
     note: "Lisensi belum dinyatakan jelas (NOASSERTION): cek dulu sebelum dipakai komersial.",
+    files: ["skills/*/SKILL.md", "README.md"],
   },
   {
     id: "claude-animated-shorts",
@@ -37,8 +45,9 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Short cerita animasi vertikal 55-70 detik: karakter 2D di dunia 3D berwarna, garis tinta, lens blur, kamera melayang, musik & SFX, dirender dengan three.js + Remotion.",
     inside: "SKILL.md (pipeline lengkap), templates/ (dunia, karakter, audio, skrip QA), references/STYLE_BIBLE.md + laporan & frame referensi",
-    pull: "git clone --depth 1 https://github.com/mromidev/claude-animated-shorts.git ~/.claude/skills/cartoon-3d-short (butuh Remotion + @remotion/three, Node, Python 3, ffmpeg). Pedoman: " + raw("mromidev/claude-animated-shorts", "main", "SKILL.md"),
+    pull: getSkill("claude-animated-shorts"),
     note: "Cerita, karakter, dan suara harus milik sendiri; referensi hanya untuk gaya.",
+    files: ["SKILL.md", "README.md", "references/STYLE_BIBLE.md", "references/reports/*.md"],
   },
   {
     id: "mg-styles-15",
@@ -47,7 +56,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Lima belas gaya motion design, masing-masing film 10 detik lengkap dengan catatan gaya, prompt penuh, dan source. Gambar dari SVG/Canvas/WebGL/three.js, suara dari kode; render lewat window.renderAt(t) + headless Chrome + ffmpeg.",
     inside: "prompts/: 01-flat-vector, 02-line-art, 03-isometric, 04-3d-render, 05-cel-boil, 06-collage, 07-liquid, 08-morph, 09-bauhaus, 10-synthwave, 12-aurora-glass, 18-hanazi, 19-paperclip, 20-pixel, 22-hud; plus harness/, lib/, rubric.md, template.md",
-    pull: "Ambil prompt gaya: " + raw("Vincentwei1021/mg-styles-15", "main", "prompts/<nn-gaya>.md") + " ; pipeline render: git clone --depth 1 https://github.com/Vincentwei1021/mg-styles-15.git (lihat harness/ dan rubric.md).",
+    pull: getSkill("mg-styles-15"),
+    files: ["README.md", "prompts/*.md", "rubric.md", "template.md"],
   },
   {
     id: "rossark-motion",
@@ -56,7 +66,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Menghidupkan gambar SVG jadi animasi 60 fps yang terasa hidup: wajah hidup (kedip, lirik, senyum), akting seluruh tubuh, adegan, follow-through, idle yang tak pernah berhenti; mesin untuk React Native dan SwiftUI.",
     inside: "SKILL.md, MOTION.md (catatan proyek), templates/react-native/motion.ts & liveFace.tsx, templates/swiftui/, tools/sheet.sh, track_edges.py, sample_colors.py",
-    pull: "npx skills@latest add rossark0/rossark-motion-skill · pedoman: " + raw("rossark0/rossark-motion-skill", "main", "SKILL.md"),
+    pull: getSkill("rossark-motion"),
+    files: ["SKILL.md", "MOTION.md", "README.md"],
   },
   {
     id: "sakuga-vfx",
@@ -65,7 +76,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Dua belas kontrol UI (tombol, toggle, slider, checkbox, progress, toast, tooltip, dll.) yang bereaksi seperti anime: squash & overshoot pegas, ledakan impak, asap, kristal, onomatope; satu file per elemen tanpa dependensi.",
     inside: "skills/sakuga-vfx/SKILL.md, folder per elemen (button/, toggle/, slider/, ...)",
-    pull: "Pedoman: " + raw("finktheartist/sakuga-vfx", "main", "skills/sakuga-vfx/SKILL.md") + " · pasang komponen lewat shadcn CLI (lihat README).",
+    pull: getSkill("sakuga-vfx"),
+    files: ["skills/sakuga-vfx/**/*.md", "README.md"],
   },
   {
     id: "anidoodle",
@@ -74,7 +86,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Ilustrasi, timelapse menggambar, loop, film penjelas, video peluncuran, dan seni web interaktif dalam 32 gaya (pensil, cat air, kapur, krayon, risograph, pixel art, sumi-e, woodcut, dll.), musik juga ditulis dalam kode; hasil identik di setiap render.",
     inside: "skills/anidoodle/SKILL.md (juga plugins/anidoodle/skills/anidoodle/SKILL.md)",
-    pull: "Pedoman: " + raw("alexgreensh/anidoodle", "main", "skills/anidoodle/SKILL.md") + " · atau git clone --depth 1 https://github.com/alexgreensh/anidoodle.git",
+    pull: getSkill("anidoodle"),
+    files: ["skills/anidoodle/**/*.md"],
   },
   {
     id: "hyperframes",
@@ -83,7 +96,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Framework open-source HeyGen untuk mengubah HTML/CSS/JS, media, dan animasi yang bisa di-seek menjadi MP4 deterministik; edit footage sendiri atau buat/remake video lewat agen.",
     inside: ".claude/skills/: captions-overlay, changelog-video, cut-the-curve, motion-doctrine, oversized-cursor, seam-craft; registry/blocks/ (judul, carousel, orbit card, kamera, dll.)",
-    pull: "npx skills add heygen-com/hyperframes · CLI: npm i hyperframes (Node ≥ 22.19) · pedoman: " + raw("heygen-com/hyperframes", "main", ".claude/skills/motion-doctrine/SKILL.md"),
+    pull: getSkill("hyperframes"),
+    files: [".claude/skills/*/SKILL.md", ".claude/skills/*/references/*.md"],
   },
   {
     id: "remotion-skills",
@@ -92,7 +106,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Skill resmi Remotion untuk agen: praktik terbaik, membuat proyek, caption, elemen, interaktivitas, peta, multimedia, render, video SaaS, studio, dan upgrade.",
     inside: "remotion-best-practices (induk), remotion-create, remotion-captions, remotion-elements, remotion-maps, remotion-multimedia, remotion-render, remotion-saas, remotion-markup, remotion-studio, remotion-license, ...",
-    pull: "npx remotion skills add (di proyek Remotion) atau npx skills add remotion-dev/skills · mulai dari " + raw("remotion-dev/skills", "main", "skills/remotion-best-practices/SKILL.md"),
+    pull: getSkill("remotion-skills"),
+    files: ["skills/*/SKILL.md", "README.md"],
   },
   {
     id: "remotion",
@@ -100,8 +115,9 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "Remotion",
     type: "library",
     what: "Membuat video secara programatik dengan React: komposisi, sekuens, audio, render MP4 lokal atau di cloud.",
-    pull: "npx create-video@latest --skills",
+    pull: lib("remotion", "npm i remotion @remotion/cli"),
     note: "Perusahaan di atas ukuran tertentu perlu lisensi berbayar Remotion: cek skill remotion-license sebelum pemakaian komersial.",
+    pkg: { npm: "remotion" },
   },
   {
     id: "motion-canvas",
@@ -109,7 +125,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "Motion Canvas",
     type: "library",
     what: "Animasi vektor berbasis kode TypeScript dengan editor waktu nyata; kuat untuk penjelas, diagram, kode, dan animasi yang disinkronkan ke voice-over.",
-    pull: "npm init @motion-canvas@latest",
+    pull: lib("motion-canvas", "npm i @motion-canvas/core @motion-canvas/2d"),
+    pkg: { npm: "@motion-canvas/core" },
   },
   {
     id: "gsap",
@@ -117,7 +134,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "GSAP",
     type: "library",
     what: "Mesin animasi JavaScript berkinerja tinggi (timeline, easing, ScrollTrigger, SplitText, MorphSVG, dll.), gratis termasuk semua plugin; pengendali waktu di banyak skill di atas.",
-    pull: "npm i gsap",
+    pull: lib("gsap", "npm i gsap"),
+    pkg: { npm: "gsap" },
   },
   {
     id: "theatre",
@@ -125,7 +143,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "Theatre.js",
     type: "library",
     what: "Editor motion design untuk web: keyframe dan sekuens visual untuk objek DOM/three.js, cocok untuk koreografi presisi yang bisa diedit tangan.",
-    pull: "npm i @theatre/core @theatre/studio",
+    pull: lib("theatre", "npm i @theatre/core @theatre/studio"),
+    pkg: { npm: "@theatre/core" },
   },
   {
     id: "lottie-web",
@@ -133,7 +152,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "Lottie Web",
     type: "library",
     what: "Memutar animasi After Effects (JSON Lottie) di web, Android, iOS, dan React Native; untuk animasi UI/ikon/onboarding yang ringan.",
-    pull: "npm i lottie-web",
+    pull: lib("lottie-web", "npm i lottie-web"),
+    pkg: { npm: "lottie-web" },
   },
   {
     id: "manim",
@@ -141,7 +161,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "Manim",
     type: "library",
     what: "Framework Python untuk animasi matematika dan sains yang presisi (rumus, grafik fungsi, geometri, transformasi).",
-    pull: "pip install manim (butuh ffmpeg; LaTeX untuk rumus)",
+    pull: lib("manim", "pip install manim"),
+    pkg: { pip: "manim" },
   },
   {
     id: "threejs",
@@ -149,7 +170,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "three.js",
     type: "library",
     what: "Pustaka 3D JavaScript: dunia 3D, kamera, cahaya, material, dan shader; mesin 3D untuk short animasi, peta, exploded view, dan judul 3D.",
-    pull: "npm i three",
+    pull: lib("threejs", "npm i three"),
+    pkg: { npm: "three" },
   },
   {
     id: "blender-mcp",
@@ -157,8 +179,9 @@ export const MOTION_REPOS: MotionRepo[] = [
     name: "MCP for Blender",
     type: "tool",
     what: "Mengendalikan Blender dengan AI lewat MCP: modeling, pembuatan adegan, material, dan render 3D berkualitas tinggi.",
-    pull: "Ikuti Quickstart README (installer resmi; paket PyPI mcp-for-blender, dulu blender-mcp). Hanya dari repo resmi ahujasid/mcp-for-blender.",
+    pull: lib("blender-mcp", "Pasang paket PyPI mcp-for-blender (hanya dari repo resmi ahujasid/mcp-for-blender)"),
     note: "Plugin komunitas, bukan dari Blender Foundation; lisensi GPL-3.0.",
+    pkg: { pip: "mcp-for-blender" },
   },
   {
     id: "impeccable",
@@ -167,7 +190,8 @@ export const MOTION_REPOS: MotionRepo[] = [
     type: "skill-pack",
     what: "Kosakata desain untuk agen: polish, bolder, quieter, critique, audit, dan pendeteksi 'AI slop'; dipakai untuk memoles tipografi, warna, dan tata letak setiap frame/halaman sebelum dirender.",
     inside: ".claude/skills/impeccable/SKILL.md",
-    pull: "npx impeccable install lalu /impeccable init · pedoman: " + raw("pbakaus/impeccable", "main", ".claude/skills/impeccable/SKILL.md"),
+    pull: getSkill("impeccable"),
+    files: [".claude/skills/impeccable/**/*.md"],
   },
 ];
 

@@ -2,36 +2,22 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, Copy } from "lucide-react";
+import { MCP_TOOLS, type McpToolInfo } from "@/lib/mcp-tools";
 import { cn } from "@/lib/utils";
 
-/** Tool yang benar-benar tersedia di server MCP (src/lib/mcp-server.ts). */
-const GROUPS: { name: string; tools: [string, string][] }[] = [
-  {
-    name: "Tim AI",
-    tools: [
-      ["jorgtech_kerjakan", "Pilih agen yang cocok (atau sebut namanya) dan ambil brief kerjanya; AI-mu yang mengerjakan"],
-      ["jorgtech_list_agents", "Cari agen berdasarkan kata kunci atau kategori"],
-      ["jorgtech_ask_agent", "Brief kerja satu agen tertentu dengan id-nya"],
-    ],
-  },
-  {
-    name: "Proyek",
-    tools: [
-      ["jorgtech_project_list", "Daftar proyek di dashboard dan hasil di dalamnya"],
-      ["jorgtech_project_create", "Buat proyek (folder hasil) baru"],
-      ["jorgtech_save_result", "Simpan hasil final (HTML, dokumen, tabel, gambar) ke folder proyek"],
-    ],
-  },
-  {
-    name: "Alat & studio",
-    tools: [
-      ["jorgtech_list_tools", "Daftar alat cepat beserta kolom isiannya"],
-      ["jorgtech_run_tool", "Instruksi alat cepat: caption, deskripsi produk, hook iklan, dst."],
-      ["jorgtech_campaign", "Brief Studio Kampanye untuk rencana kampanye"],
-      ["jorgtech_storyboard", "Brief Studio Sinema untuk storyboard 6 shot"],
-    ],
-  },
-];
+/** Tool yang benar-benar tersedia di server MCP: dibangkitkan dari katalog lib/mcp-tools (selalu sinkron). */
+const GROUP_LABEL: Record<McpToolInfo["group"], string> = {
+  agen: "Tim AI",
+  tim: "Orkestrasi tim & papan tugas",
+  proyek: "Proyek & hasil",
+  render: "Render & media",
+  skill: "Skill",
+  alat: "Alat & studio",
+  info: "Info server",
+};
+const GROUPS: { name: string; tools: [string, string][] }[] = (Object.keys(GROUP_LABEL) as McpToolInfo["group"][])
+  .map((g) => ({ name: GROUP_LABEL[g], tools: MCP_TOOLS.filter((t) => t.group === g).map((t) => [t.name, t.summary] as [string, string]) }))
+  .filter((g) => g.tools.length);
 
 type Client = { id: string; label: string; intro: string; snippets: { label: string; code: string }[] };
 

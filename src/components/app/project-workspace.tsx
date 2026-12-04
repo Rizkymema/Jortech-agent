@@ -7,9 +7,9 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Check,
   FileText,
   LayoutDashboard,
+  Palette,
   ListTodo,
   MessageCircle,
   Plus,
@@ -20,22 +20,25 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PageContainer } from "@/components/app/page-header";
+import { ProjectBrand } from "@/components/app/project-brand";
 import { ProjectResults } from "@/components/app/project-results";
+import { ProjectTasks } from "@/components/app/project-tasks";
 import { StatusChip } from "@/components/app/project-ui";
 import { AgentAvatar } from "@/components/ui/agent-avatar";
 import { agents, getAgent } from "@/lib/data";
 import { progressOf, type Project, type TaskStatus } from "@/lib/projects";
 import { useProjects } from "@/lib/use-projects";
 import { KEYS, NO_USER, usePersistentState, type User } from "@/lib/store";
-import { cn, createId, formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
-type Tab = "ringkasan" | "hasil" | "tugas" | "tim" | "cs" | "anggota";
+type Tab = "ringkasan" | "hasil" | "brand" | "tugas" | "tim" | "cs" | "anggota";
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "ringkasan", label: "Ringkasan", icon: LayoutDashboard },
   { id: "hasil", label: "Hasil", icon: FileText },
+  { id: "brand", label: "Brand & fakta", icon: Palette },
   { id: "tugas", label: "Tugas", icon: ListTodo },
-  { id: "tim", label: "Tim AI", icon: Users },
+  { id: "tim", label: "Tim favorit", icon: Users },
   { id: "cs", label: "Layanan pelanggan", icon: MessageCircle },
   { id: "anggota", label: "Anggota", icon: UserPlus },
 ];
@@ -131,9 +134,10 @@ export function ProjectWorkspace() {
 
       <div className="pt-6">
         {tab === "ringkasan" && <Overview project={project} goTo={setTab} />}
-        {tab === "tugas" && <Tasks project={project} set={set} />}
+        {tab === "tugas" && <ProjectTasks project={project} set={set} storage={storage} />}
         {tab === "tim" && <Team project={project} set={set} />}
         {tab === "hasil" && <ProjectResults project={project} storage={storage} />}
+        {tab === "brand" && <ProjectBrand key={project.id} project={project} set={set} storage={storage} />}
         {tab === "cs" && <CustomerService project={project} set={set} />}
         {tab === "anggota" && <Members project={project} set={set} />}
       </div>
@@ -211,7 +215,7 @@ function Overview({ project, goTo }: { project: Project; goTo: (t: Tab) => void 
                     <span
                       className={cn(
                         "size-2 shrink-0 rounded-full",
-                        t.status === "selesai" ? "bg-emerald-400" : t.status === "proses" ? "bg-amber" : "bg-white/30",
+                        t.status === "selesai" ? "bg-emerald-400" : t.status === "proses" ? "bg-amber" : t.status === "gagal" ? "bg-red-400" : "bg-white/30",
                       )}
                     />
                     <span className="flex-1 truncate text-[14px] text-soft">{t.title}</span>
@@ -224,9 +228,9 @@ function Overview({ project, goTo }: { project: Project; goTo: (t: Tab) => void 
         </Card>
       </div>
       <div className="space-y-5">
-        <Card title="Tim di proyek ini" action={{ label: "Rekrut", onClick: () => goTo("tim") }}>
+        <Card title="Tim favorit" action={{ label: "Atur", onClick: () => goTo("tim") }}>
           {project.hired.length === 0 ? (
-            <Empty text="Belum ada anggota tim AI." />
+            <Empty text="Belum ada tim favorit. Semua agen tetap bisa dipakai." />
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {project.hired.map((id) => {
@@ -282,115 +286,6 @@ function Empty({ text }: { text: string }) {
   return <div className="rounded-xl border border-dashed border-white/10 py-6 text-center text-[13px] text-muted">{text}</div>;
 }
 
-/* ---------------- Tugas (kanban) ---------------- */
-
-const COLUMNS: { id: TaskStatus; label: string }[] = [
-  { id: "antre", label: "Antre" },
-  { id: "proses", label: "Dikerjakan" },
-  { id: "selesai", label: "Selesai" },
-];
-
-function Tasks({ project, set }: { project: Project; set: (fn: (p: Project) => Project) => void }) {
-  const [title, setTitle] = useState("");
-  const [agentId, setAgentId] = useState(project.hired[0] ?? "");
-  const order: TaskStatus[] = ["antre", "proses", "selesai"];
-
-  const move = (id: string, dir: -1 | 1) =>
-    set((p) => ({
-      ...p,
-      tasks: p.tasks.map((t) => {
-        if (t.id !== id) return t;
-        const i = Math.min(2, Math.max(0, order.indexOf(t.status) + dir));
-        return { ...t, status: order[i] };
-      }),
-    }));
-
-  return (
-    <div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!title.trim()) return;
-          set((p) => ({ ...p, tasks: [...p.tasks, { id: createId("task"), title: title.trim(), status: "antre", agentId: agentId || undefined }] }));
-          setTitle("");
-        }}
-        className="mb-6 flex flex-col gap-2 sm:flex-row"
-      >
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tambah tugas baru..." className="input flex-1" />
-        <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="input sm:w-52" aria-label="Penanggung jawab">
-          <option value="">Belum ditugaskan</option>
-          {agents.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} · {a.role}
-            </option>
-          ))}
-        </select>
-        <button type="submit" disabled={!title.trim()} className="btn-light">
-          <Plus className="size-4" /> Tambah
-        </button>
-      </form>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        {COLUMNS.map((col) => {
-          const items = project.tasks.filter((t) => t.status === col.id);
-          return (
-            <div key={col.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-3">
-              <div className="mb-3 flex items-center justify-between px-1.5">
-                <span className="text-[13.5px] text-white">{col.label}</span>
-                <span className="rounded-md bg-white/[0.06] px-1.5 text-[12px] text-muted">{items.length}</span>
-              </div>
-              <div className="space-y-2">
-                {items.map((t) => {
-                  const a = t.agentId ? getAgent(t.agentId) : undefined;
-                  return (
-                    <div key={t.id} className="group rounded-xl border border-white/[0.08] bg-[#0a0d13] p-3">
-                      <div className="text-[13.5px] leading-snug text-white">{t.title}</div>
-                      <div className="mt-3 flex items-center gap-2">
-                        {a ? (
-                          <Link href={`/app/tim/${a.id}`} className="flex items-center gap-1.5 text-[11.5px] text-muted hover:text-white">
-                            <AgentAvatar name={a.name} colors={a.colors} src={a.avatar} size="sm" className="!size-6" />
-                            {a.name}
-                          </Link>
-                        ) : (
-                          <span className="text-[11.5px] text-muted">Belum ditugaskan</span>
-                        )}
-                        <div className="ml-auto flex gap-1">
-                          {col.id !== "antre" && (
-                            <IconBtn label="Mundurkan" onClick={() => move(t.id, -1)}>
-                              <ArrowLeft className="size-3.5" />
-                            </IconBtn>
-                          )}
-                          {col.id !== "selesai" && (
-                            <IconBtn label="Majukan" onClick={() => move(t.id, 1)}>
-                              {col.id === "proses" ? <Check className="size-3.5" /> : <ArrowRight className="size-3.5" />}
-                            </IconBtn>
-                          )}
-                          <IconBtn label="Hapus tugas" onClick={() => set((p) => ({ ...p, tasks: p.tasks.filter((x) => x.id !== t.id) }))}>
-                            <Trash2 className="size-3.5" />
-                          </IconBtn>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-                {items.length === 0 && <div className="py-6 text-center text-[12.5px] text-muted/70">Kosong</div>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} aria-label={label} title={label} className="grid size-7 place-items-center rounded-md text-muted hover:bg-white/10 hover:text-white">
-      {children}
-    </button>
-  );
-}
-
 /* ---------------- Tim ---------------- */
 
 function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Project) => void }) {
@@ -399,9 +294,10 @@ function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Pr
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div>
-        <h4 className="mb-3 text-[15px] text-white">Di proyek ini ({hired.length})</h4>
+        <h4 className="text-[15px] text-white">Tim favorit ({hired.length})</h4>
+        <p className="mb-3 mt-1 text-[12.5px] text-muted">Diutamakan saat Direktur menyusun rencana lewat MCP dan tampil paling atas di daftar agen. Semua {agents.length} agen tetap bisa dipanggil langsung.</p>
         <div className="space-y-2">
-          {hired.length === 0 && <Empty text="Rekrut anggota dari daftar di sebelah." />}
+          {hired.length === 0 && <Empty text="Tambahkan agen favorit dari daftar di sebelah." />}
           {hired.map((a) => (
             <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#05070b] p-3">
               <AgentAvatar name={a.name} colors={a.colors} src={a.avatar} size="md" />
@@ -416,7 +312,7 @@ function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Pr
                 onClick={() => set((p) => ({ ...p, hired: p.hired.filter((x) => x !== a.id) }))}
                 className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white"
                 aria-label={`Keluarkan ${a.name}`}
-                title="Keluarkan dari proyek"
+                title="Hapus dari tim favorit"
               >
                 <Trash2 className="size-3.5" />
               </button>
@@ -425,7 +321,7 @@ function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Pr
         </div>
       </div>
       <div>
-        <h4 className="mb-3 text-[15px] text-white">Tersedia untuk direkrut</h4>
+        <h4 className="mb-3 text-[15px] text-white">Semua agen</h4>
         <div className="space-y-2">
           {available.map((a) => (
             <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-white/[0.05] p-3">
@@ -435,7 +331,7 @@ function Team({ project, set }: { project: Project; set: (fn: (p: Project) => Pr
                 <div className="truncate text-[12px] text-muted">{a.role}</div>
               </div>
               <button onClick={() => set((p) => ({ ...p, hired: [...p.hired, a.id] }))} className="btn-light btn-sm !h-8">
-                <Plus className="size-3.5" /> Rekrut
+                <Plus className="size-3.5" /> Favoritkan
               </button>
             </div>
           ))}
@@ -588,5 +484,13 @@ function Members({ project, set }: { project: Project; set: (fn: (p: Project) =>
       </ul>
       <p className="mt-3 text-[12.5px] text-muted">Versi demo: undangan belum dikirim lewat email.</p>
     </div>
+  );
+}
+
+function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} aria-label={label} title={label} className="grid size-7 place-items-center rounded-md text-muted hover:bg-white/10 hover:text-white">
+      {children}
+    </button>
   );
 }

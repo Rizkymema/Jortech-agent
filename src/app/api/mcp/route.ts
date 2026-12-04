@@ -1,4 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { runWithChannel } from "@/lib/channel";
 import { isAuthorized, mcpEnabled, tokenFrom } from "@/lib/mcp-auth";
 import { CORS, accessTokenValid, originOf, resourceMetadataUrl } from "@/lib/oauth";
 import { createJorgtechMcpServer } from "@/lib/mcp-server";
@@ -55,7 +56,8 @@ async function handle(request: Request): Promise<Response> {
   }
 }
 
-export const POST = handle;
+// Jalur ditentukan oleh jenis kredensial: endpoint ini hanya menerima kredensial MCP (kunci/OAuth), jadi selalu "mcp".
+export const POST = (request: Request) => runWithChannel("mcp", () => handle(request));
 
 // Server stateless tanpa aliran SSE server-ke-klien dan tanpa sesi: spesifikasi MCP mengizinkan 405 untuk GET dan DELETE.
 // Tanpa ini, GET akan membuka aliran SSE yang menahan satu fungsi serverless selama maxDuration.

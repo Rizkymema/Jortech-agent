@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bot, Code2, Download, Eye, FileSpreadsheet, FileText, Film, Globe, ImageIcon, Loader2, Music, Presentation, Trash2, X, type LucideIcon } from "lucide-react";
 import { ArtifactPanel, type PanelState } from "@/components/chat/artifact-panel";
 import { getAgent } from "@/lib/data";
@@ -65,6 +65,13 @@ export function ProjectResults({ project, storage }: { project: Project; storage
     }
   }
 
+  async function togglePublish(r: ProjectResult) {
+    const publish = !r.published;
+    if (publish && !window.confirm(`Publikasikan "${r.title}"? Siapa pun yang punya link bisa membukanya.`)) return;
+    await fetch(`/api/projects/${encodeURIComponent(project.id)}/results/${encodeURIComponent(r.id)}/publish`, { method: publish ? "POST" : "DELETE" });
+    await refreshProjects();
+  }
+
   async function remove(r: ProjectResult) {
     if (!window.confirm(`Hapus "${r.title}" dari proyek? File akan dihapus permanen.`)) return;
     await fetch(fileUrl(project.id, r), { method: "DELETE" });
@@ -90,6 +97,7 @@ export function ProjectResults({ project, storage }: { project: Project; storage
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[13.5px] text-muted">
           Hasil dari chat Jorgtech dan dari Claude/AI lain (lewat MCP, tool <code className="text-sky">jorgtech_save_result</code>) masuk ke sini. Diperbarui otomatis.
+          <QuotaLine />
         </p>
         {kinds.length > 1 && (
           <div className="flex flex-wrap gap-1.5">
@@ -133,7 +141,7 @@ export function ProjectResults({ project, storage }: { project: Project; storage
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
                     <span className={cn("rounded-md px-1.5 py-0.5", r.source === "mcp" ? "bg-azure/20 text-sky" : "bg-white/[0.06] text-soft")}>
-                      {r.source === "mcp" ? "Dari Claude/AI lain" : "Dari Jorgtech"}
+                      {r.source === "mcp" ? "Jalur MCP (Claude/AI lain)" : "Jalur aplikasi"}
                     </span>
                     {agent && (
                       <span className="flex items-center gap-1 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-soft">
@@ -142,6 +150,16 @@ export function ProjectResults({ project, storage }: { project: Project; storage
                     )}
                   </div>
                   {r.summary && <p className="mt-1.5 line-clamp-2 text-[12.5px] text-muted">{r.summary}</p>}
+                  {r.qaNotes && (
+                    <p className="mt-1.5 line-clamp-3 rounded-lg bg-emerald-400/[0.07] px-2 py-1 text-[12px] text-emerald-200/90" title={r.qaNotes}>
+                      QA: {r.qaNotes}
+                    </p>
+                  )}
+                  {r.published && (
+                    <a href={`/p/${r.published.slug}`} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[12px] text-sky hover:underline">
+                      <Globe className="size-3" /> Publik: /p/{r.published.slug}
+                    </a>
+                  )}
                   <div className="mt-2.5 flex gap-1">
                     {previewable(r) && (
                       <button onClick={() => void open(r)} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-soft hover:bg-white/5 hover:text-white">
@@ -151,6 +169,11 @@ export function ProjectResults({ project, storage }: { project: Project; storage
                     <a href={fileUrl(project.id, r, true)} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-soft hover:bg-white/5 hover:text-white">
                       <Download className="size-3.5" /> Unduh
                     </a>
+                    {r.kind === "html" && (
+                      <button onClick={() => void togglePublish(r)} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-soft hover:bg-white/5 hover:text-white">
+                        <Globe className="size-3.5" /> {r.published ? "Cabut publikasi" : "Publikasikan"}
+                      </button>
+                    )}
                     <button onClick={() => void remove(r)} className="ml-auto flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-red-400/10 hover:text-red-200" aria-label="Hapus hasil">
                       <Trash2 className="size-3.5" />
                     </button>
@@ -200,5 +223,27 @@ function MediaPreview({ projectId, result, onClose }: { projectId: string; resul
         {result.mime.includes("pdf") && <iframe title={result.title} src={src} className="h-full w-full rounded-lg bg-white" />}
       </div>
     </>
+  );
+}
+
+/** Pemakaian kuota penyimpanan (semua proyek). */
+function QuotaLine() {
+  const [q, setQ] = useState<{ used: number; limit: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/projects", { cache: "no-store" })
+      .then((r) => r.json() as Promise<{ quota?: { used: number; limit: number } }>)
+      .then((d) => alive && d.quota && setQ(d.quota))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!q) return null;
+  const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
+  return (
+    <span className="ml-1 whitespace-nowrap text-muted">
+      · Penyimpanan {sizeLabel(q.used)} dari {sizeLabel(q.limit)} ({pct}%)
+    </span>
   );
 }

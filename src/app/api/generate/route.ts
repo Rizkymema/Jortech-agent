@@ -1,21 +1,27 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import { after } from "next/server";
 import { demoReply, getSystemPrompt } from "@/lib/personas";
 import { hasAiCredentials, rateLimitPerMinute, resolveModel } from "@/lib/ai-config";
-import { claudeParams, describeError } from "@/lib/ai-server";
+import { createClaudeStream, describeError } from "@/lib/ai-server";
+import { signedIn, unauthorized } from "@/lib/auth-guard";
+import { runWithChannel } from "@/lib/channel";
 import { creditsFor, getModel } from "@/lib/models";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { recordUsage, sourceOf, type UsageEvent } from "@/lib/usage";
+import { recordLedger, sourceOf, type UsageEvent } from "@/lib/usage";
 
 /** Streaming butuh waktu; batas ini dibaca hosting (mis. Vercel) sebagai durasi maksimum fungsi. */
 export const maxDuration = 300;
 
 const MAX_MESSAGES = 40;
 const MAX_CHARS = 12_000;
+/** Jawaban yang terpotong di batas token dilanjutkan otomatis maksimal sekian kali. */
+const MAX_CONTINUATIONS = 2;
+const CONTINUE_PROMPT = "Lanjutkan tepat dari titik terakhir jawabanmu. Jangan mengulang bagian sebelumnya dan jangan memberi pengantar.";
 
 const TEXT_HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
 
 type IncomingMessage = { role: "user" | "assistant"; content: string };
+type LedgerInput = Omit<UsageEvent, "at">;
 
 /** Validasi riwayat chat: peran bergantian, diakhiri pesan user, panjang dibatasi. */
 function sanitize(raw: unknown): Anthropic.MessageParam[] | null {
@@ -37,7 +43,18 @@ function sanitize(raw: unknown): Anthropic.MessageParam[] | null {
   return msgs;
 }
 
+const newJobId = () => `job_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+/**
+ * Jalur APLIKASI: server menjalankan model AI dan memotong kredit Jorgtech.
+ * Jalur ditentukan oleh kredensial: route ini hanya menerima sesi login aplikasi (cookie), bukan kredensial MCP.
+ */
 export async function POST(request: Request) {
+  if (!(await signedIn())) return unauthorized();
+  return runWithChannel("app", () => handle(request));
+}
+
+async function handle(request: Request): Promise<Response> {
   let body: { persona?: unknown; messages?: unknown; model?: unknown };
   try {
     body = await request.json();
@@ -58,7 +75,7 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
   const lastUser = messages[messages.length - 1].content as string;
 
-  // Tanpa kredensial: alirkan jawaban demo supaya UI tetap bisa dicoba.
+  // Tanpa kredensial: alirkan jawaban demo supaya UI tetap bisa dicoba (gratis, tanpa ledger).
   if (!hasAiCredentials()) {
     const text = demoReply(persona, lastUser);
     const stream = new ReadableStream<Uint8Array>({
@@ -84,27 +101,30 @@ export async function POST(request: Request) {
     );
   }
 
-  const client = new Anthropic();
-  const claude = client.beta.messages.stream(claudeParams(model, system, messages), { signal: request.signal });
+  const open = (convo: Anthropic.MessageParam[]) => {
+    const claude = createClaudeStream(model, system, convo, request.signal);
+    return { claude, iterator: claude[Symbol.asyncIterator]() };
+  };
 
   // Tunggu event pertama sebelum membalas: kunci salah, saldo habis, atau model keliru muncul di sini
-  // sebagai status HTTP yang benar (UI menampilkannya sebagai pesan galat), bukan sebagai teks balasan agen.
-  const iterator = claude[Symbol.asyncIterator]();
-  let first: Awaited<ReturnType<typeof iterator.next>>;
+  // sebagai status HTTP yang benar (tidak ada tagihan), bukan sebagai teks balasan agen.
+  let current = open(messages);
+  let first: Awaited<ReturnType<typeof current.iterator.next>>;
   try {
-    first = await iterator.next();
+    first = await current.iterator.next();
   } catch (error) {
     if (request.signal.aborted) return new Response(null, { status: 499 });
     const { status, message } = describeError(error, model);
     return Response.json({ error: message }, { status });
   }
 
-  // Pemakaian dicatat di server setelah balasan selesai terkirim (tidak memperlambat jawaban).
-  let usageDone: (u: Omit<UsageEvent, "at"> | null) => void = () => {};
-  const usagePromise = new Promise<Omit<UsageEvent, "at"> | null>((resolve) => (usageDone = resolve));
+  // Ledger ditulis setelah balasan selesai terkirim (tidak memperlambat jawaban).
+  const jobId = newJobId();
+  let ledgerDone: (entries: LedgerInput[]) => void = () => {};
+  const ledgerPromise = new Promise<LedgerInput[]>((resolve) => (ledgerDone = resolve));
   after(async () => {
-    const usage = await usagePromise;
-    if (usage) await recordUsage(usage);
+    const entries = await ledgerPromise;
+    if (entries.length) await recordLedger(entries);
   });
 
   const stream = new ReadableStream<Uint8Array>({
@@ -116,53 +136,111 @@ export async function POST(request: Request) {
           // klien sudah menutup koneksi
         }
       };
-      const emit = (result: typeof first) => {
-        if (result.done) return;
-        const event = result.value;
-        if (event.type === "content_block_delta" && event.delta.type === "text_delta") push(event.delta.text);
+
+      let full = "";
+      let failed = false;
+      const charges: LedgerInput[] = [];
+      let answeredBy = model;
+      let inputTokens = 0;
+      let outputTokens = 0;
+
+      const drain = async (next: typeof first) => {
+        let step = next;
+        while (!step.done) {
+          const event = step.value;
+          if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+            full += event.delta.text;
+            push(event.delta.text);
+          }
+          step = await current.iterator.next();
+        }
       };
 
       try {
-        emit(first);
-        while (true) {
-          const next = await iterator.next();
-          if (next.done) break;
-          emit(next);
-        }
+        let step = first;
+        for (let part = 1; ; part++) {
+          await drain(step);
+          const final = await current.claude.finalMessage();
 
-        const final = await claude.finalMessage();
-        if (final.stop_reason === "refusal") {
-          push("\n\n_Permintaan ini tidak bisa diproses. Coba ubah pertanyaannya._");
-        } else if (final.stop_reason === "max_tokens") {
-          push("\n\n_Jawaban terpotong karena terlalu panjang. Minta lanjutannya._");
-        }
+          // Tagih bagian yang selesai. Bila fallback memakai model lain, harga mengikuti model yang menjawab.
+          const u = final.usage;
+          const inTok = u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+          answeredBy = getModel(final.model) ? final.model : model;
+          inputTokens += inTok;
+          outputTokens += u.output_tokens;
+          charges.push({
+            kind: "charge",
+            channel: "app",
+            tool: "generate",
+            source: sourceOf(persona),
+            persona,
+            model: answeredBy,
+            inputTokens: inTok,
+            outputTokens: u.output_tokens,
+            credits: creditsFor(answeredBy, inTok, u.output_tokens),
+            jobId,
+            part,
+          });
 
-        // Penutup aliran: pemakaian token + biaya kredit. Dipisah dari teks dengan karakter NUL
-        // (tidak mungkin muncul di teks jawaban); ai-client memotongnya sebelum ditampilkan.
-        // Bila fallback sisi-server memakai model lain, harga mengikuti model yang benar-benar menjawab.
-        const usage = final.usage;
-        const inputTokens = usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
-        const answeredBy = getModel(final.model) ? final.model : model;
-        const credits = creditsFor(answeredBy, inputTokens, usage.output_tokens);
-        usageDone({ source: sourceOf(persona), persona, model: answeredBy, inputTokens, outputTokens: usage.output_tokens, credits });
+          if (final.stop_reason === "refusal") {
+            push("\n\n_Permintaan ini tidak bisa diproses. Coba ubah pertanyaannya._");
+            break;
+          }
+          if (final.stop_reason !== "max_tokens") break;
+          if (part > MAX_CONTINUATIONS || !full.trim() || request.signal.aborted) {
+            push("\n\n_Jawaban sangat panjang dan terpotong. Minta lanjutannya._");
+            break;
+          }
+          // Terpotong di batas token: lanjutkan otomatis dari hasil parsial.
+          current = open([...messages, { role: "assistant", content: full }, { role: "user", content: CONTINUE_PROMPT }]);
+          step = await current.iterator.next();
+        }
+      } catch (error) {
+        // Galat di tengah aliran: status HTTP sudah terkirim, jadi sampaikan sebagai teks.
+        failed = true;
+        if (!request.signal.aborted) push(`\n\n**${describeError(error, model).message}**`);
+      }
+
+      // Hasil kosong (atau gagal tanpa isi) = refund otomatis seluruh tagihan job ini.
+      const charged = charges.reduce((s, c) => s + c.credits, 0);
+      const refunded = charged > 0 && !full.trim();
+      const entries: LedgerInput[] = [...charges];
+      if (refunded) {
+        entries.push({
+          kind: "refund",
+          channel: "app",
+          tool: "generate",
+          source: sourceOf(persona),
+          persona,
+          model: answeredBy,
+          inputTokens: 0,
+          outputTokens: 0,
+          credits: charged,
+          jobId,
+          note: failed ? "gagal tanpa isi" : "hasil kosong",
+        });
+      }
+      ledgerDone(entries);
+
+      // Penutup aliran: pemakaian token + biaya kredit bersih. Dipisah dari teks dengan karakter NUL
+      // (tidak mungkin muncul di teks jawaban); ai-client memotongnya sebelum ditampilkan.
+      if (charges.length) {
         push(
           `\u0000${JSON.stringify({
             model: answeredBy,
             inputTokens,
-            outputTokens: usage.output_tokens,
-            credits,
+            outputTokens,
+            credits: refunded ? 0 : charged,
+            refunded,
+            parts: charges.length,
+            jobId,
           })}`,
         );
-      } catch (error) {
-        // Galat di tengah aliran: status HTTP sudah terkirim, jadi sampaikan sebagai teks.
-        if (!request.signal.aborted) push(`\n\n**${describeError(error, model).message}**`);
-      } finally {
-        usageDone(null); // tanpa efek bila pemakaian sudah dicatat di atas
-        try {
-          controller.close();
-        } catch {
-          // sudah tertutup
-        }
+      }
+      try {
+        controller.close();
+      } catch {
+        // sudah tertutup
       }
     },
   });

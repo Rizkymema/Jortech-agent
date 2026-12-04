@@ -116,7 +116,11 @@ export default function UsagePage() {
       <section className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={Coins} label="Kredit terpakai" value={total.toLocaleString("id-ID")} />
         <StatCard icon={Wallet} label="Perkiraan biaya" value={formatRupiah(total * CREDIT_RUPIAH)} />
-        <StatCard icon={Activity} label="Jawaban Claude" value={(usage?.totals.requests ?? 0).toLocaleString("id-ID")} />
+        <StatCard
+          icon={Activity}
+          label={`Jawaban Claude${usage?.totals.refunds ? ` · ${usage.totals.refunds} direfund (${usage.totals.refundedCredits} kr)` : ""}`}
+          value={(usage?.totals.requests ?? 0).toLocaleString("id-ID")}
+        />
         <StatCard
           icon={ArrowDownToLine}
           label="Token masuk / keluar"
@@ -144,6 +148,23 @@ export default function UsagePage() {
           <span>1</span>
           <span>{days.length}</span>
         </div>
+      </section>
+
+      <section className="panel mt-5 rounded-3xl p-6">
+        <h2 className="mb-1 text-[16px] text-white">Per jalur</h2>
+        <p className="mb-4 text-[13px] text-muted">
+          Aplikasi = dipakai langsung di Jorgtech (server menjalankan AI). MCP = dipakai dari Claude/AI lain (0 kredit, kecuali render/generate berbayar yang
+          dikonfirmasi).
+        </p>
+        <BreakdownBars
+          rows={(["app", "mcp"] as const).map((c) => ({
+            label: c === "app" ? "Aplikasi Jorgtech" : "MCP (Claude/AI lain)",
+            value: usage?.byChannel?.[c]?.credits ?? 0,
+            sub: `${usage?.byChannel?.[c]?.requests ?? 0}×`,
+            color: c === "app" ? "#ff8a1f" : "#7da4ff",
+          }))}
+          total={Math.max(total, 1)}
+        />
       </section>
 
       <section className="mt-5 grid gap-5 lg:grid-cols-3">

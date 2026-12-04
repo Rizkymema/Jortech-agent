@@ -49,10 +49,14 @@ export function RecentActivity({ events, limit = 8, empty }: { events: UsageEven
             <div className="min-w-0 flex-1">
               <div className="truncate text-[14px] text-white">{personaLabel(e.persona)}</div>
               <div className="truncate text-[12px] text-muted">
-                {meta.label} · {modelLabel(e.model)} · {timeAgo(e.at)}
+                {e.kind === "refund" ? `Refund (${e.note ?? "dikembalikan"})` : meta.label}
+                {e.channel === "mcp" ? " · jalur MCP" : ""} · {modelLabel(e.model)} · {timeAgo(e.at)}
               </div>
             </div>
-            <span className="shrink-0 text-[13px] tabular-nums text-soft">{e.credits.toLocaleString("id-ID")} kr</span>
+            <span className={cn("shrink-0 text-[13px] tabular-nums", e.kind === "refund" ? "text-emerald-300" : "text-soft")}>
+              {e.kind === "refund" ? "−" : ""}
+              {e.credits.toLocaleString("id-ID")} kr
+            </span>
           </li>
         );
       })}

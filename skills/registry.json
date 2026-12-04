@@ -1,0 +1,1605 @@
+{
+  "catatan": "Registry skill terkunci Jorgtech. Dibuat oleh scripts/vendor-skills.mjs. Jangan edit manual: ubah definisi di src/lib/skills.ts / motion-library.ts lalu jalankan ulang skrip.",
+  "dibuat": "2026-12-04",
+  "skills": [
+    {
+      "nama": "ad-creative",
+      "judul": "Kreatif Iklan",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/ad-creative/SKILL.md",
+        "skills/ad-creative/references/awareness-headlines.md",
+        "skills/ad-creative/references/creative-review-page.md",
+        "skills/ad-creative/references/creative-roadmap.md",
+        "skills/ad-creative/references/generative-tools.md",
+        "skills/ad-creative/references/hook-system.md",
+        "skills/ad-creative/references/imessage-video-ads.md",
+        "skills/ad-creative/references/meta-creative-formats.md",
+        "skills/ad-creative/references/motion-video-ads.md",
+        "skills/ad-creative/references/platform-specs.md",
+        "skills/ad-creative/references/short-form-video-specs.md",
+        "skills/ad-creative/references/static-ad-templates.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "ai-avatar-video",
+      "judul": "Video Avatar AI",
+      "sumber": "github:qu-skills/superpowers",
+      "commit": "13ccb5ea05deaa3ff9c8ba5c78d1e37756cc14b5",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "tools/video/ai-avatar-video/SKILL.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/qu-skills/superpowers/13ccb5ea05deaa3ff9c8ba5c78d1e37756cc14b5/"
+    },
+    {
+      "nama": "ai-image-generation",
+      "judul": "Generasi Gambar AI",
+      "sumber": "github:prime-skills/runcomfy-agent-skills",
+      "commit": "fca19ae084c2ae4667f5c8affbb99da5103d5832",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "ai-image-generation/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "ai-seo",
+      "judul": "SEO untuk Pencarian AI",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/ai-seo/SKILL.md",
+        "skills/ai-seo/references/agent-defaults.md",
+        "skills/ai-seo/references/agent-readiness.md",
+        "skills/ai-seo/references/ai-attribution.md",
+        "skills/ai-seo/references/answer-accuracy.md",
+        "skills/ai-seo/references/citations-vs-recommendations.md",
+        "skills/ai-seo/references/content-patterns.md",
+        "skills/ai-seo/references/content-types.md",
+        "skills/ai-seo/references/format-volatility.md",
+        "skills/ai-seo/references/linkedin-ai-citations.md",
+        "skills/ai-seo/references/multilingual-and-commerce.md",
+        "skills/ai-seo/references/okf.md",
+        "skills/ai-seo/references/platform-ranking-factors.md",
+        "skills/ai-seo/references/positioning-and-consensus.md",
+        "skills/ai-seo/references/prompt-portfolio.md",
+        "skills/ai-seo/references/youtube-ai-citations.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "ai-video-generation",
+      "judul": "Generasi Video AI",
+      "sumber": "github:beltsh/superpowers",
+      "commit": "13ccb5ea05deaa3ff9c8ba5c78d1e37756cc14b5",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "tools/video/ai-video-generation/SKILL.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/beltsh/superpowers/13ccb5ea05deaa3ff9c8ba5c78d1e37756cc14b5/"
+    },
+    {
+      "nama": "analytics-tracking",
+      "judul": "Pelacakan Analitik",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "f3990f7f99ae63b9e26eaa61114f60e0408742ff",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/analytics-tracking/SKILL.md",
+        "skills/analytics-tracking/references/event-library.md",
+        "skills/analytics-tracking/references/ga4-implementation.md",
+        "skills/analytics-tracking/references/gtm-implementation.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "animation-vocabulary",
+      "judul": "Kosakata Animasi",
+      "sumber": "github:emilkowalski/skills",
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/animation-vocabulary/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "anti-prose-slop",
+      "judul": "Anti Tulisan Klise",
+      "sumber": "https://www.skills.sh/site/proseify.xyz/anti-prose-slop",
+      "commit": null,
+      "lisensi": "tidak diketahui",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "sumber-web",
+      "file": [],
+      "catatan": "Sumber berupa situs, bukan repo Git: tidak bisa dikunci ke commit. Pakai ringkasan Jorgtech."
+    },
+    {
+      "nama": "brainstorming",
+      "judul": "Brainstorming",
+      "sumber": "github:obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/brainstorming/SKILL.md",
+        "skills/brainstorming/builder-check-prompt.md",
+        "skills/brainstorming/visual-companion.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "brandkit",
+      "judul": "Brand Kit",
+      "sumber": "github:Leonxlnx/taste-skill",
+      "commit": "b9ca2fd8047f4c72d7da90ebc1c1203e57c72cd2",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/brandkit/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "churn-prevention",
+      "judul": "Pencegahan Churn",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/churn-prevention/SKILL.md",
+        "skills/churn-prevention/references/cancel-flow-patterns.md",
+        "skills/churn-prevention/references/dunning-playbook.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "cold-email",
+      "judul": "Cold Email",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/cold-email/SKILL.md",
+        "skills/cold-email/references/benchmarks.md",
+        "skills/cold-email/references/deliverability.md",
+        "skills/cold-email/references/follow-up-sequences.md",
+        "skills/cold-email/references/frameworks.md",
+        "skills/cold-email/references/linkedin-outreach.md",
+        "skills/cold-email/references/multichannel-cadence.md",
+        "skills/cold-email/references/outbound-plays.md",
+        "skills/cold-email/references/personalization.md",
+        "skills/cold-email/references/reply-handling.md",
+        "skills/cold-email/references/subject-lines.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "competitor-alternatives",
+      "judul": "Analisis Kompetitor & Alternatif",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/competitor-profiling/SKILL.md",
+        "skills/competitor-profiling/references/templates.md",
+        "skills/competitor-profiling/references/tool-reference.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "content-strategy",
+      "judul": "Strategi Konten",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/content-strategy/SKILL.md",
+        "skills/content-strategy/references/content-distribution.md",
+        "skills/content-strategy/references/headless-cms.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "copywriting",
+      "judul": "Copywriting",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/copywriting/SKILL.md",
+        "skills/copywriting/references/ai-tells.md",
+        "skills/copywriting/references/copy-frameworks.md",
+        "skills/copywriting/references/natural-transitions.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "deploy-to-vercel",
+      "judul": "Deploy ke Vercel",
+      "sumber": "github:vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "skills/deploy-to-vercel/SKILL.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/vercel-labs/agent-skills/5a37a6329fbad3666c3207392a6a7c0110e92efb/"
+    },
+    {
+      "nama": "design-mobile-apps",
+      "judul": "Desain Aplikasi Mobile",
+      "sumber": "github:designed-by-ai/skills",
+      "commit": "f47b51b1bccec1eb6394709edd0230db0c32863f",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/design-mobile-apps/SKILL.md",
+        "skills/design-mobile-apps/designing.md",
+        "skills/design-mobile-apps/endpoints.md",
+        "skills/design-mobile-apps/implementing.md",
+        "skills/design-mobile-apps/styling/nativewind.md",
+        "skills/design-mobile-apps/styling/stylesheet.md",
+        "skills/design-mobile-apps/styling/uniwind.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "email-sequence",
+      "judul": "Rangkaian Email",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/cold-email/SKILL.md",
+        "skills/cold-email/references/benchmarks.md",
+        "skills/cold-email/references/deliverability.md",
+        "skills/cold-email/references/follow-up-sequences.md",
+        "skills/cold-email/references/frameworks.md",
+        "skills/cold-email/references/linkedin-outreach.md",
+        "skills/cold-email/references/multichannel-cadence.md",
+        "skills/cold-email/references/outbound-plays.md",
+        "skills/cold-email/references/personalization.md",
+        "skills/cold-email/references/reply-handling.md",
+        "skills/cold-email/references/subject-lines.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "faceless-explainer",
+      "judul": "Video Explainer Tanpa Wajah",
+      "sumber": "github:heygen-com/hyperframes",
+      "commit": "207c8a4daf6480d697f203784f1fd422727569e3",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/faceless-explainer/SKILL.md",
+        "skills/faceless-explainer/references/cut-catalog.md",
+        "skills/faceless-explainer/references/motion-language.md",
+        "skills/faceless-explainer/references/story-design.md",
+        "skills/faceless-explainer/references/visual-design.md",
+        "skills/faceless-explainer/sub-agents/frame-worker.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "frontend-design",
+      "judul": "Desain Frontend",
+      "sumber": "github:anthropics/skills",
+      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/frontend-design/SKILL.md"
+      ],
+      "file_lisensi": [
+        "skills/frontend-design/LICENSE.txt"
+      ]
+    },
+    {
+      "nama": "gh-anidoodle",
+      "judul": "anidoodle (32 gaya gambar dari kode)",
+      "sumber": "github:alexgreensh/anidoodle",
+      "commit": "4ae27d2c281fcfd01bce87ab13dc5ad4df81a795",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/anidoodle/SKILL.md",
+        "skills/anidoodle/engine/SFX_VERSIONING.md",
+        "skills/anidoodle/engine/assets/fonts/PROVENANCE.md",
+        "skills/anidoodle/engine/tools/adapters/README.md",
+        "skills/anidoodle/engine/vendor/three/PROVENANCE.md",
+        "skills/anidoodle/example/README.md",
+        "skills/anidoodle/example/butterfly-film-spec.md",
+        "skills/anidoodle/references/anatomy.md",
+        "skills/anidoodle/references/backends-and-adapters.md",
+        "skills/anidoodle/references/camera.md",
+        "skills/anidoodle/references/craft-bar.md",
+        "skills/anidoodle/references/determinism-and-contract.md",
+        "skills/anidoodle/references/formats.md",
+        "skills/anidoodle/references/motion-grammar.md",
+        "skills/anidoodle/references/music/README.md",
+        "skills/anidoodle/references/music/compose.md",
+        "skills/anidoodle/references/music/generated-tracks.md",
+        "skills/anidoodle/references/music/sound-design.md",
+        "skills/anidoodle/references/music/sounds-licenses.md",
+        "skills/anidoodle/references/music/styles/lofi-electronic.md",
+        "skills/anidoodle/references/music/styles/music-box.md",
+        "skills/anidoodle/references/music/styles/vocabularies.md",
+        "skills/anidoodle/references/music/theory/README.md",
+        "skills/anidoodle/references/music/theory/form.md",
+        "skills/anidoodle/references/music/theory/harmony.md",
+        "skills/anidoodle/references/music/theory/melody.md",
+        "skills/anidoodle/references/music/theory/mood.md",
+        "skills/anidoodle/references/music/theory/rhythm.md",
+        "skills/anidoodle/references/music/theory/sound.md",
+        "skills/anidoodle/references/realism-and-craft.md",
+        "skills/anidoodle/references/storytelling.md",
+        "skills/anidoodle/references/styles.md",
+        "skills/anidoodle/references/styles/INDEX.md",
+        "skills/anidoodle/references/styles/blueprint.md",
+        "skills/anidoodle/references/styles/brokenColour.md",
+        "skills/anidoodle/references/styles/charcoalErasure.md",
+        "skills/anidoodle/references/styles/colouredPencil.md",
+        "skills/anidoodle/references/styles/dreamGlaze.md",
+        "skills/anidoodle/references/styles/embroidery.md",
+        "skills/anidoodle/references/styles/flatVector.md",
+        "skills/anidoodle/references/styles/folkTale.md",
+        "skills/anidoodle/references/styles/foxDraw.md",
+        "skills/anidoodle/references/styles/halftone.md",
+        "skills/anidoodle/references/styles/isometric.md",
+        "skills/anidoodle/references/styles/koiDraw.md",
+        "skills/anidoodle/references/styles/lighthouseDraw.md",
+        "skills/anidoodle/references/styles/lowPoly.md",
+        "skills/anidoodle/references/styles/midCentury.md",
+        "skills/anidoodle/references/styles/moonPhasesDraw.md",
+        "skills/anidoodle/references/styles/paintedOil.md",
+        "skills/anidoodle/references/styles/paperCraft.md",
+        "skills/anidoodle/references/styles/pixelArt.md",
+        "skills/anidoodle/references/styles/pocketWatchDraw.md",
+        "skills/anidoodle/references/styles/ranunculusDraw.md",
+        "skills/anidoodle/references/styles/rubberHose.md",
+        "skills/anidoodle/references/styles/scrapbook.md",
+        "skills/anidoodle/references/styles/scratchboard.md",
+        "skills/anidoodle/references/styles/stipple.md",
+        "skills/anidoodle/references/styles/storybookDraw.md",
+        "skills/anidoodle/references/styles/sumiE.md",
+        "skills/anidoodle/references/styles/toyBrick.md",
+        "skills/anidoodle/references/styles/woodcut.md",
+        "skills/anidoodle/references/styles/wrenDraw.md",
+        "skills/anidoodle/references/workflows/adapt-a-style.md",
+        "skills/anidoodle/references/workflows/brand-film.md",
+        "skills/anidoodle/references/workflows/character-consistency.md",
+        "skills/anidoodle/references/workflows/drawing-process.md",
+        "skills/anidoodle/references/workflows/explainer.md",
+        "skills/anidoodle/references/workflows/facts.md",
+        "skills/anidoodle/references/workflows/interactive.md",
+        "skills/anidoodle/references/workflows/launch-video-kit.md",
+        "skills/anidoodle/references/workflows/launch-video.md",
+        "skills/anidoodle/references/workflows/long-film.md",
+        "skills/anidoodle/references/workflows/machines.md",
+        "skills/anidoodle/references/workflows/motion-film.md",
+        "skills/anidoodle/references/workflows/narration.md",
+        "skills/anidoodle/references/workflows/review.md",
+        "skills/anidoodle/references/workflows/site-art.md",
+        "skills/anidoodle/references/workflows/start-here.md",
+        "skills/anidoodle/references/workflows/teach-drawing.md",
+        "skills/anidoodle/references/workflows/three-d.md",
+        "skills/anidoodle/references/working-method.md"
+      ],
+      "file_lisensi": [
+        "LICENSE",
+        "NOTICE",
+        "skills/anidoodle/engine/vendor/three/LICENSE"
+      ]
+    },
+    {
+      "nama": "gh-blender-mcp",
+      "judul": "MCP for Blender",
+      "sumber": "github:ahujasid/mcp-for-blender",
+      "commit": "b66b87183782b2474d2ef74ab137420c4aadc4ed",
+      "lisensi": "GPL-3.0",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "pip": "mcp-for-blender",
+        "versi": "2.4.1"
+      }
+    },
+    {
+      "nama": "gh-claude-animated-shorts",
+      "judul": "Claude Animated Shorts",
+      "sumber": "github:mromidev/claude-animated-shorts",
+      "commit": "e3b817b6afc6cd413466d43f11ba31209e034bbf",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "README.md",
+        "SKILL.md",
+        "references/STYLE_BIBLE.md",
+        "references/reports/CONTEXT.md",
+        "references/reports/characters.md",
+        "references/reports/depth.md",
+        "references/reports/grade.md",
+        "references/reports/lighting.md",
+        "references/reports/motion.md",
+        "references/reports/outlines.md",
+        "references/reports/textures.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "gh-claude-animation-skills",
+      "judul": "Claude Animation Skills (11 gaya reels)",
+      "sumber": "github:artemnovitckii/claude-animation-skills",
+      "commit": "86f70106c9aeae1334184467da5776c533ada3bc",
+      "lisensi": "NOASSERTION",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "README.md",
+        "skills/breakdown/SKILL.md",
+        "skills/dan-koe/SKILL.md",
+        "skills/graph/SKILL.md",
+        "skills/kurzgesagt/SKILL.md",
+        "skills/low-poly/SKILL.md",
+        "skills/map-route/SKILL.md",
+        "skills/minecraft/SKILL.md",
+        "skills/minimalistic-graphics/SKILL.md",
+        "skills/stick-figure/SKILL.md",
+        "skills/zach-3d-films/SKILL.md",
+        "skills/zach-d-films/SKILL.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/86f70106c9aeae1334184467da5776c533ada3bc/"
+    },
+    {
+      "nama": "gh-gsap",
+      "judul": "GSAP",
+      "sumber": "github:greensock/GSAP",
+      "commit": "5e6c35ff8eedea12d4f229129def635277d8b0f2",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "gsap",
+        "versi": "3.15.1"
+      }
+    },
+    {
+      "nama": "gh-hyperframes",
+      "judul": "HyperFrames (HTML jadi MP4)",
+      "sumber": "github:heygen-com/hyperframes",
+      "commit": "9a07c95bb926b07d9652e390684e47f61b6f7a47",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        ".claude/skills/captions-overlay/SKILL.md",
+        ".claude/skills/changelog-video/SKILL.md",
+        ".claude/skills/changelog-video/references/build-spec.md",
+        ".claude/skills/changelog-video/references/script-voice.md",
+        ".claude/skills/changelog-video/references/visualization-registry.md",
+        ".claude/skills/cut-the-curve/SKILL.md",
+        ".claude/skills/motion-doctrine/SKILL.md",
+        ".claude/skills/motion-doctrine/references/seam-gate.md",
+        ".claude/skills/oversized-cursor/SKILL.md",
+        ".claude/skills/seam-craft/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "gh-impeccable",
+      "judul": "Impeccable",
+      "sumber": "github:pbakaus/impeccable",
+      "commit": "63469aab280ac4e0829ef97f85f7a224c85569ca",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        ".claude/skills/impeccable/SKILL.md",
+        ".claude/skills/impeccable/reference/adapt.md",
+        ".claude/skills/impeccable/reference/adapt.native.md",
+        ".claude/skills/impeccable/reference/android.md",
+        ".claude/skills/impeccable/reference/animate.md",
+        ".claude/skills/impeccable/reference/audit.md",
+        ".claude/skills/impeccable/reference/audit.native.md",
+        ".claude/skills/impeccable/reference/bolder.md",
+        ".claude/skills/impeccable/reference/clarify.md",
+        ".claude/skills/impeccable/reference/colorize.md",
+        ".claude/skills/impeccable/reference/component-review.md",
+        ".claude/skills/impeccable/reference/craft-floor.md",
+        ".claude/skills/impeccable/reference/craft.md",
+        ".claude/skills/impeccable/reference/critique-rubric.md",
+        ".claude/skills/impeccable/reference/critique.md",
+        ".claude/skills/impeccable/reference/degraded/asset-producer.md",
+        ".claude/skills/impeccable/reference/degraded/documenter.md",
+        ".claude/skills/impeccable/reference/degraded/finish-reviewer.md",
+        ".claude/skills/impeccable/reference/degraded/manual-edit-applier.md",
+        ".claude/skills/impeccable/reference/degraded/motion-reviewer.md",
+        ".claude/skills/impeccable/reference/delight.md",
+        ".claude/skills/impeccable/reference/distill.md",
+        ".claude/skills/impeccable/reference/doctor.md",
+        ".claude/skills/impeccable/reference/document.md",
+        ".claude/skills/impeccable/reference/extract.md",
+        ".claude/skills/impeccable/reference/foundations.md",
+        ".claude/skills/impeccable/reference/generate.md",
+        ".claude/skills/impeccable/reference/harden.md",
+        ".claude/skills/impeccable/reference/hooks.md",
+        ".claude/skills/impeccable/reference/init.md",
+        ".claude/skills/impeccable/reference/ios.md",
+        ".claude/skills/impeccable/reference/layout.md",
+        ".claude/skills/impeccable/reference/live-setup.md",
+        ".claude/skills/impeccable/reference/live.md",
+        ".claude/skills/impeccable/reference/mode-operate.md",
+        ".claude/skills/impeccable/reference/mode-persuade.md",
+        ".claude/skills/impeccable/reference/mode-read.md",
+        ".claude/skills/impeccable/reference/new-work-comp.md",
+        ".claude/skills/impeccable/reference/new-work-world.md",
+        ".claude/skills/impeccable/reference/new-work.md",
+        ".claude/skills/impeccable/reference/onboard.md",
+        ".claude/skills/impeccable/reference/operate.md",
+        ".claude/skills/impeccable/reference/optimize.md",
+        ".claude/skills/impeccable/reference/overdrive.md",
+        ".claude/skills/impeccable/reference/polish.md",
+        ".claude/skills/impeccable/reference/quieter.md",
+        ".claude/skills/impeccable/reference/region-map.md",
+        ".claude/skills/impeccable/reference/routing.md",
+        ".claude/skills/impeccable/reference/shape.md",
+        ".claude/skills/impeccable/reference/typeset.md",
+        ".claude/skills/impeccable/reference/visualize.md"
+      ],
+      "file_lisensi": [
+        "LICENSE",
+        "NOTICE.md"
+      ]
+    },
+    {
+      "nama": "gh-lottie-web",
+      "judul": "Lottie Web",
+      "sumber": "github:airbnb/lottie-web",
+      "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "lottie-web",
+        "versi": "5.13.0"
+      }
+    },
+    {
+      "nama": "gh-manim",
+      "judul": "Manim",
+      "sumber": "github:ManimCommunity/manim",
+      "commit": "637c86fd63af247eee6adde55fb9280a8e2ac422",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "pip": "manim",
+        "versi": "0.22.1"
+      }
+    },
+    {
+      "nama": "gh-mg-styles-15",
+      "judul": "15 Motion Design Styles",
+      "sumber": "github:Vincentwei1021/mg-styles-15",
+      "commit": "96dbd78980df351f416f2940513c3cb32dfff504",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "README.md",
+        "prompts/01-flat-vector.md",
+        "prompts/02-line-art.md",
+        "prompts/03-isometric.md",
+        "prompts/04-3d-render.md",
+        "prompts/05-cel-boil.md",
+        "prompts/06-collage.md",
+        "prompts/07-liquid.md",
+        "prompts/08-morph.md",
+        "prompts/09-bauhaus.md",
+        "prompts/10-synthwave.md",
+        "prompts/12-aurora-glass.md",
+        "prompts/18-hanazi.md",
+        "prompts/19-paperclip.md",
+        "prompts/20-pixel.md",
+        "prompts/22-hud.md",
+        "rubric.md",
+        "template.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "gh-motion-canvas",
+      "judul": "Motion Canvas",
+      "sumber": "github:motion-canvas/motion-canvas",
+      "commit": "7b91435c301d530351dcf5ebb91dd139c002e405",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@motion-canvas/core",
+        "versi": "3.17.2"
+      }
+    },
+    {
+      "nama": "gh-remotion",
+      "judul": "Remotion",
+      "sumber": "github:remotion-dev/remotion",
+      "commit": "ea1f5edfd1ed73817bf49fedf64eba0e7b9e8b40",
+      "lisensi": "NOASSERTION",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "remotion",
+        "versi": "4.0.548"
+      }
+    },
+    {
+      "nama": "gh-remotion-skills",
+      "judul": "Remotion Agent Skills",
+      "sumber": "github:remotion-dev/skills",
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "README.md",
+        "skills/remotion-best-practices/SKILL.md",
+        "skills/remotion-captions/SKILL.md",
+        "skills/remotion-create/SKILL.md",
+        "skills/remotion-docs/SKILL.md",
+        "skills/remotion-elements/SKILL.md",
+        "skills/remotion-interactivity/SKILL.md",
+        "skills/remotion-license/SKILL.md",
+        "skills/remotion-maps/SKILL.md",
+        "skills/remotion-markup/SKILL.md",
+        "skills/remotion-multimedia/SKILL.md",
+        "skills/remotion-render/SKILL.md",
+        "skills/remotion-saas/SKILL.md",
+        "skills/remotion-studio/SKILL.md",
+        "skills/remotion-upgrade/SKILL.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/remotion-dev/skills/10b5cd071dbddba63e0cf14f651a0dea529eae53/"
+    },
+    {
+      "nama": "gh-rossark-motion",
+      "judul": "Rossark Motion (SVG jadi hidup)",
+      "sumber": "github:rossark0/rossark-motion-skill",
+      "commit": "9b20964e32f07f8ac7e2948cd175746fa4a7712f",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "MOTION.md",
+        "README.md",
+        "SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "gh-sakuga-vfx",
+      "judul": "Sakuga VFX (UI bergaya anime)",
+      "sumber": "github:finktheartist/sakuga-vfx",
+      "commit": "58e1fae697fde98957d4bdad21e9ae8184bed7bf",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "README.md",
+        "skills/sakuga-vfx/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "gh-theatre",
+      "judul": "Theatre.js",
+      "sumber": "github:theatre-js/theatre",
+      "commit": "6ea82b938ea49609489f6377ded693ccc6ee8f5b",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@theatre/core",
+        "versi": "0.7.2"
+      }
+    },
+    {
+      "nama": "gh-threejs",
+      "judul": "three.js",
+      "sumber": "github:mrdoob/three.js",
+      "commit": "a5bab9e04c0666fd27d6b5c4b0d5f8800bc2984f",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "three",
+        "versi": "0.187.0"
+      }
+    },
+    {
+      "nama": "high-end-visual-design",
+      "judul": "Desain Visual Kelas Atas",
+      "sumber": "github:Leonxlnx/taste-skill",
+      "commit": "b9ca2fd8047f4c72d7da90ebc1c1203e57c72cd2",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/soft-skill/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ],
+      "catatan": "Tidak ada lagi di versi terbaru repo (dihapus atau diganti nama); dikunci di commit terakhir yang masih memuat skills/soft-skill/SKILL.md."
+    },
+    {
+      "nama": "image-to-video",
+      "judul": "Gambar ke Video",
+      "sumber": "github:prime-skills/runcomfy-agent-skills",
+      "commit": "fca19ae084c2ae4667f5c8affbb99da5103d5832",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "image-to-video/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "landing-page-conversion-audit",
+      "judul": "Audit Konversi Landing Page",
+      "sumber": "github:autonnel/autonnel-skills",
+      "commit": "11d0fc793562413c9506e635297552b841bdf0a2",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "landing-page-conversion-audit/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "launch-strategy",
+      "judul": "Strategi Peluncuran",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "f3990f7f99ae63b9e26eaa61114f60e0408742ff",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/launch-strategy/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "lead-magnets",
+      "judul": "Lead Magnet",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/lead-magnets/SKILL.md",
+        "skills/lead-magnets/references/benchmarks.md",
+        "skills/lead-magnets/references/content-to-skill-corpus-design.md",
+        "skills/lead-magnets/references/content-to-skill-release.md",
+        "skills/lead-magnets/references/content-to-skill.md",
+        "skills/lead-magnets/references/format-guide.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "marketing-psychology",
+      "judul": "Psikologi Pemasaran",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/marketing-psychology/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "motion-graphics",
+      "judul": "Motion Graphics",
+      "sumber": "github:heygen-com/hyperframes",
+      "commit": "207c8a4daf6480d697f203784f1fd422727569e3",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/motion-graphics/SKILL.md",
+        "skills/motion-graphics/agents/builder.md",
+        "skills/motion-graphics/agents/director.md",
+        "skills/motion-graphics/agents/finalize.md",
+        "skills/motion-graphics/catalog-map.md",
+        "skills/motion-graphics/categories/asset-fusion/module.md",
+        "skills/motion-graphics/categories/charts/module.md",
+        "skills/motion-graphics/categories/kinetic-type/module.md",
+        "skills/motion-graphics/categories/logo-reveal/module.md",
+        "skills/motion-graphics/categories/lower-thirds/module.md",
+        "skills/motion-graphics/categories/maps/module.md",
+        "skills/motion-graphics/categories/news/module.md",
+        "skills/motion-graphics/categories/stat/module.md",
+        "skills/motion-graphics/categories/tweet/module.md",
+        "skills/motion-graphics/categories/webpage/module.md",
+        "skills/motion-graphics/grounding/PROTOCOL.md",
+        "skills/motion-graphics/phases/source/guide.md",
+        "skills/motion-graphics/references/builder-contract.md",
+        "skills/motion-graphics/references/motion-vocabulary.md",
+        "skills/motion-graphics/references/shot-plan-ir.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "page-cro",
+      "judul": "Optimasi Konversi Halaman",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/cro/SKILL.md",
+        "skills/cro/references/experiments.md",
+        "skills/cro/references/form.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "paid-ads",
+      "judul": "Iklan Berbayar",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/ads/SKILL.md",
+        "skills/ads/references/abm-playbook.md",
+        "skills/ads/references/ad-copy-templates.md",
+        "skills/ads/references/audience-targeting.md",
+        "skills/ads/references/audit-guardrails.md",
+        "skills/ads/references/b2b-paid-playbook.md",
+        "skills/ads/references/creative-research-automation.md",
+        "skills/ads/references/google-ads-audit-checklist.md",
+        "skills/ads/references/google-search-playbook.md",
+        "skills/ads/references/linkedin-b2b-playbook.md",
+        "skills/ads/references/meta-andromeda-playbook.md",
+        "skills/ads/references/meta-decision-system.md",
+        "skills/ads/references/operating-check.md",
+        "skills/ads/references/payback-period.md",
+        "skills/ads/references/platform-setup-checklists.md",
+        "skills/ads/references/reading-google-ads-data.md",
+        "skills/ads/references/rsa-output-spec.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "pricing-strategy",
+      "judul": "Strategi Harga",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "f3990f7f99ae63b9e26eaa61114f60e0408742ff",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/pricing-strategy/SKILL.md",
+        "skills/pricing-strategy/references/research-methods.md",
+        "skills/pricing-strategy/references/tier-structure.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "product-launch-video",
+      "judul": "Video Peluncuran Produk",
+      "sumber": "github:heygen-com/hyperframes",
+      "commit": "207c8a4daf6480d697f203784f1fd422727569e3",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/product-launch-video/SKILL.md",
+        "skills/product-launch-video/references/cut-catalog.md",
+        "skills/product-launch-video/references/motion-language.md",
+        "skills/product-launch-video/references/story-design.md",
+        "skills/product-launch-video/references/visual-design.md",
+        "skills/product-launch-video/sub-agents/frame-worker.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "programmatic-seo",
+      "judul": "Programmatic SEO",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/programmatic-seo/SKILL.md",
+        "skills/programmatic-seo/references/implementation-platforms.md",
+        "skills/programmatic-seo/references/playbooks.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "prototype",
+      "judul": "Prototipe Cepat",
+      "sumber": "github:mattpocock/skills",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/engineering/prototype/LOGIC.md",
+        "skills/engineering/prototype/SKILL.md",
+        "skills/engineering/prototype/UI.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "remotion-captions",
+      "judul": "Caption Video",
+      "sumber": "github:remotion-dev/skills",
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "skills/remotion-captions/SKILL.md",
+        "skills/remotion-captions/display-captions.md",
+        "skills/remotion-captions/import-srt-captions.md",
+        "skills/remotion-captions/transcribe-captions.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/remotion-dev/skills/10b5cd071dbddba63e0cf14f651a0dea529eae53/"
+    },
+    {
+      "nama": "research",
+      "judul": "Riset",
+      "sumber": "github:mattpocock/skills",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/engineering/research/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "sales-funnel-blueprint",
+      "judul": "Cetak Biru Funnel Penjualan",
+      "sumber": "github:autonnel/autonnel-skills",
+      "commit": "11d0fc793562413c9506e635297552b841bdf0a2",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "sales-funnel-blueprint/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "schema-markup",
+      "judul": "Schema Markup",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/schema/SKILL.md",
+        "skills/schema/references/schema-examples.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "security-audit",
+      "judul": "Audit Keamanan",
+      "sumber": "github:cloudflare/security-audit-skill",
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/security-audit/AI-AND-LLM.md",
+        "skills/security-audit/ATTACK-CLASSES.md",
+        "skills/security-audit/CLIENT-SIDE.md",
+        "skills/security-audit/CLOUD-AND-DEPLOYMENT.md",
+        "skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+        "skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+        "skills/security-audit/HUNTING.md",
+        "skills/security-audit/MEMORY-SAFETY-AND-BINARY.md",
+        "skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+        "skills/security-audit/RECONNAISSANCE.md",
+        "skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+        "skills/security-audit/SKILL.md",
+        "skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+        "skills/security-audit/VALIDATION-AND-REPORTING.md",
+        "skills/security-audit/WEB-PROTOCOL-AND-AUTH.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "seo-audit",
+      "judul": "Audit SEO",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "68882ca594fc09dccb6385118df4b06ded66a26e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/seo-audit/SKILL.md",
+        "skills/seo-audit/references/ai-writing-detection.md",
+        "skills/seo-audit/references/international-seo.md",
+        "skills/seo-audit/references/local-seo-pages-and-measurement.md",
+        "skills/seo-audit/references/local-seo-profile-and-citations.md",
+        "skills/seo-audit/references/local-seo.md",
+        "skills/seo-audit/references/rankings-push.md",
+        "skills/seo-audit/references/title-tags.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "social-content",
+      "judul": "Konten Media Sosial",
+      "sumber": "github:coreyhaines31/marketingskills",
+      "commit": "f3990f7f99ae63b9e26eaa61114f60e0408742ff",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/social-content/SKILL.md",
+        "skills/social-content/references/platform-limits.md",
+        "skills/social-content/references/platforms.md",
+        "skills/social-content/references/post-templates.md",
+        "skills/social-content/references/reverse-engineering.md",
+        "skills/social-content/references/short-form-video.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "supabase-postgres-best-practices",
+      "judul": "Praktik Terbaik Postgres",
+      "sumber": "github:supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/supabase-postgres-best-practices/CHANGELOG.md",
+        "skills/supabase-postgres-best-practices/SKILL.md",
+        "skills/supabase-postgres-best-practices/references/_contributing.md",
+        "skills/supabase-postgres-best-practices/references/_sections.md",
+        "skills/supabase-postgres-best-practices/references/_template.md",
+        "skills/supabase-postgres-best-practices/references/advanced-full-text-search.md",
+        "skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md",
+        "skills/supabase-postgres-best-practices/references/conn-idle-timeout.md",
+        "skills/supabase-postgres-best-practices/references/conn-limits.md",
+        "skills/supabase-postgres-best-practices/references/conn-pooling.md",
+        "skills/supabase-postgres-best-practices/references/conn-prepared-statements.md",
+        "skills/supabase-postgres-best-practices/references/data-batch-inserts.md",
+        "skills/supabase-postgres-best-practices/references/data-n-plus-one.md",
+        "skills/supabase-postgres-best-practices/references/data-pagination.md",
+        "skills/supabase-postgres-best-practices/references/data-upsert.md",
+        "skills/supabase-postgres-best-practices/references/lock-advisory.md",
+        "skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md",
+        "skills/supabase-postgres-best-practices/references/lock-short-transactions.md",
+        "skills/supabase-postgres-best-practices/references/lock-skip-locked.md",
+        "skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md",
+        "skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md",
+        "skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md",
+        "skills/supabase-postgres-best-practices/references/query-composite-indexes.md",
+        "skills/supabase-postgres-best-practices/references/query-covering-indexes.md",
+        "skills/supabase-postgres-best-practices/references/query-index-types.md",
+        "skills/supabase-postgres-best-practices/references/query-missing-indexes.md",
+        "skills/supabase-postgres-best-practices/references/query-partial-indexes.md",
+        "skills/supabase-postgres-best-practices/references/schema-constraints.md",
+        "skills/supabase-postgres-best-practices/references/schema-data-types.md",
+        "skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md",
+        "skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md",
+        "skills/supabase-postgres-best-practices/references/schema-partitioning.md",
+        "skills/supabase-postgres-best-practices/references/schema-primary-keys.md",
+        "skills/supabase-postgres-best-practices/references/security-privileges.md",
+        "skills/supabase-postgres-best-practices/references/security-rls-basics.md",
+        "skills/supabase-postgres-best-practices/references/security-rls-performance.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "systematic-debugging",
+      "judul": "Debugging Sistematis",
+      "sumber": "github:obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/systematic-debugging/SKILL.md",
+        "skills/systematic-debugging/condition-based-waiting.md",
+        "skills/systematic-debugging/defense-in-depth.md",
+        "skills/systematic-debugging/root-cause-tracing.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "talking-head-recut",
+      "judul": "Edit Ulang Video Bicara",
+      "sumber": "github:heygen-com/hyperframes",
+      "commit": "207c8a4daf6480d697f203784f1fd422727569e3",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/talking-head-recut/NOTICE.md",
+        "skills/talking-head-recut/SKILL.md",
+        "skills/talking-head-recut/references/DESIGN_INDEX.md"
+      ],
+      "file_lisensi": [
+        "LICENSE",
+        "skills/talking-head-recut/NOTICE.md"
+      ]
+    },
+    {
+      "nama": "tdd",
+      "judul": "Test-Driven Development",
+      "sumber": "github:mattpocock/skills",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/engineering/tdd/SKILL.md",
+        "skills/engineering/tdd/mocking.md",
+        "skills/engineering/tdd/tests.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "threejs-fundamentals",
+      "judul": "Dasar Three.js",
+      "sumber": "github:CloudAI-X/threejs-skills",
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/threejs-fundamentals/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "threejs-performance",
+      "judul": "Performa Three.js",
+      "sumber": "github:CloudAI-X/threejs-skills",
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/threejs-performance/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "to-prd",
+      "judul": "Menyusun PRD",
+      "sumber": "github:mattpocock/skills",
+      "commit": "3e3ca9b9fa007614c65fab70469127b25841881d",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/to-prd/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    },
+    {
+      "nama": "vercel-react-best-practices",
+      "judul": "Praktik Terbaik React",
+      "sumber": "github:vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "skills/react-best-practices/AGENTS.md",
+        "skills/react-best-practices/README.md",
+        "skills/react-best-practices/SKILL.md",
+        "skills/react-best-practices/rules/_sections.md",
+        "skills/react-best-practices/rules/_template.md",
+        "skills/react-best-practices/rules/advanced-effect-event-deps.md",
+        "skills/react-best-practices/rules/advanced-event-handler-refs.md",
+        "skills/react-best-practices/rules/advanced-init-once.md",
+        "skills/react-best-practices/rules/advanced-use-latest.md",
+        "skills/react-best-practices/rules/async-api-routes.md",
+        "skills/react-best-practices/rules/async-cheap-condition-before-await.md",
+        "skills/react-best-practices/rules/async-defer-await.md",
+        "skills/react-best-practices/rules/async-dependencies.md",
+        "skills/react-best-practices/rules/async-parallel.md",
+        "skills/react-best-practices/rules/async-suspense-boundaries.md",
+        "skills/react-best-practices/rules/bundle-analyzable-paths.md",
+        "skills/react-best-practices/rules/bundle-barrel-imports.md",
+        "skills/react-best-practices/rules/bundle-conditional.md",
+        "skills/react-best-practices/rules/bundle-defer-third-party.md",
+        "skills/react-best-practices/rules/bundle-dynamic-imports.md",
+        "skills/react-best-practices/rules/bundle-preload.md",
+        "skills/react-best-practices/rules/client-event-listeners.md",
+        "skills/react-best-practices/rules/client-localstorage-schema.md",
+        "skills/react-best-practices/rules/client-passive-event-listeners.md",
+        "skills/react-best-practices/rules/client-swr-dedup.md",
+        "skills/react-best-practices/rules/js-batch-dom-css.md",
+        "skills/react-best-practices/rules/js-cache-function-results.md",
+        "skills/react-best-practices/rules/js-cache-property-access.md",
+        "skills/react-best-practices/rules/js-cache-storage.md",
+        "skills/react-best-practices/rules/js-combine-iterations.md",
+        "skills/react-best-practices/rules/js-early-exit.md",
+        "skills/react-best-practices/rules/js-flatmap-filter.md",
+        "skills/react-best-practices/rules/js-hoist-regexp.md",
+        "skills/react-best-practices/rules/js-index-maps.md",
+        "skills/react-best-practices/rules/js-length-check-first.md",
+        "skills/react-best-practices/rules/js-min-max-loop.md",
+        "skills/react-best-practices/rules/js-request-idle-callback.md",
+        "skills/react-best-practices/rules/js-set-map-lookups.md",
+        "skills/react-best-practices/rules/js-tosorted-immutable.md",
+        "skills/react-best-practices/rules/rendering-activity.md",
+        "skills/react-best-practices/rules/rendering-animate-svg-wrapper.md",
+        "skills/react-best-practices/rules/rendering-conditional-render.md",
+        "skills/react-best-practices/rules/rendering-content-visibility.md",
+        "skills/react-best-practices/rules/rendering-hoist-jsx.md",
+        "skills/react-best-practices/rules/rendering-hydration-no-flicker.md",
+        "skills/react-best-practices/rules/rendering-hydration-suppress-warning.md",
+        "skills/react-best-practices/rules/rendering-resource-hints.md",
+        "skills/react-best-practices/rules/rendering-script-defer-async.md",
+        "skills/react-best-practices/rules/rendering-svg-precision.md",
+        "skills/react-best-practices/rules/rendering-usetransition-loading.md",
+        "skills/react-best-practices/rules/rerender-defer-reads.md",
+        "skills/react-best-practices/rules/rerender-dependencies.md",
+        "skills/react-best-practices/rules/rerender-derived-state-no-effect.md",
+        "skills/react-best-practices/rules/rerender-derived-state.md",
+        "skills/react-best-practices/rules/rerender-functional-setstate.md",
+        "skills/react-best-practices/rules/rerender-lazy-state-init.md",
+        "skills/react-best-practices/rules/rerender-memo-with-default-value.md",
+        "skills/react-best-practices/rules/rerender-memo.md",
+        "skills/react-best-practices/rules/rerender-move-effect-to-event.md",
+        "skills/react-best-practices/rules/rerender-no-inline-components.md",
+        "skills/react-best-practices/rules/rerender-simple-expression-in-memo.md",
+        "skills/react-best-practices/rules/rerender-split-combined-hooks.md",
+        "skills/react-best-practices/rules/rerender-transitions.md",
+        "skills/react-best-practices/rules/rerender-use-deferred-value.md",
+        "skills/react-best-practices/rules/rerender-use-ref-transient-values.md",
+        "skills/react-best-practices/rules/server-after-nonblocking.md",
+        "skills/react-best-practices/rules/server-auth-actions.md",
+        "skills/react-best-practices/rules/server-cache-lru.md",
+        "skills/react-best-practices/rules/server-cache-react.md",
+        "skills/react-best-practices/rules/server-dedup-props.md",
+        "skills/react-best-practices/rules/server-hoist-static-io.md",
+        "skills/react-best-practices/rules/server-no-shared-module-state.md",
+        "skills/react-best-practices/rules/server-parallel-fetching.md",
+        "skills/react-best-practices/rules/server-parallel-nested-fetching.md",
+        "skills/react-best-practices/rules/server-serialization.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/vercel-labs/agent-skills/5a37a6329fbad3666c3207392a6a7c0110e92efb/"
+    },
+    {
+      "nama": "vercel-react-native-skills",
+      "judul": "React Native",
+      "sumber": "github:vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "skills/react-native-skills/AGENTS.md",
+        "skills/react-native-skills/README.md",
+        "skills/react-native-skills/SKILL.md",
+        "skills/react-native-skills/rules/_sections.md",
+        "skills/react-native-skills/rules/_template.md",
+        "skills/react-native-skills/rules/animation-derived-value.md",
+        "skills/react-native-skills/rules/animation-gesture-detector-press.md",
+        "skills/react-native-skills/rules/animation-gpu-properties.md",
+        "skills/react-native-skills/rules/design-system-compound-components.md",
+        "skills/react-native-skills/rules/fonts-config-plugin.md",
+        "skills/react-native-skills/rules/imports-design-system-folder.md",
+        "skills/react-native-skills/rules/js-hoist-intl.md",
+        "skills/react-native-skills/rules/list-performance-callbacks.md",
+        "skills/react-native-skills/rules/list-performance-function-references.md",
+        "skills/react-native-skills/rules/list-performance-images.md",
+        "skills/react-native-skills/rules/list-performance-inline-objects.md",
+        "skills/react-native-skills/rules/list-performance-item-expensive.md",
+        "skills/react-native-skills/rules/list-performance-item-memo.md",
+        "skills/react-native-skills/rules/list-performance-item-types.md",
+        "skills/react-native-skills/rules/list-performance-virtualize.md",
+        "skills/react-native-skills/rules/monorepo-native-deps-in-app.md",
+        "skills/react-native-skills/rules/monorepo-single-dependency-versions.md",
+        "skills/react-native-skills/rules/navigation-native-navigators.md",
+        "skills/react-native-skills/rules/react-compiler-destructure-functions.md",
+        "skills/react-native-skills/rules/react-compiler-reanimated-shared-values.md",
+        "skills/react-native-skills/rules/react-state-dispatcher.md",
+        "skills/react-native-skills/rules/react-state-fallback.md",
+        "skills/react-native-skills/rules/react-state-minimize.md",
+        "skills/react-native-skills/rules/rendering-no-falsy-and.md",
+        "skills/react-native-skills/rules/rendering-text-in-text-component.md",
+        "skills/react-native-skills/rules/scroll-position-no-state.md",
+        "skills/react-native-skills/rules/state-ground-truth.md",
+        "skills/react-native-skills/rules/ui-expo-image.md",
+        "skills/react-native-skills/rules/ui-image-gallery.md",
+        "skills/react-native-skills/rules/ui-measure-views.md",
+        "skills/react-native-skills/rules/ui-menus.md",
+        "skills/react-native-skills/rules/ui-native-modals.md",
+        "skills/react-native-skills/rules/ui-pressable.md",
+        "skills/react-native-skills/rules/ui-safe-area-scroll.md",
+        "skills/react-native-skills/rules/ui-scrollview-content-inset.md",
+        "skills/react-native-skills/rules/ui-styling.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/vercel-labs/agent-skills/5a37a6329fbad3666c3207392a6a7c0110e92efb/"
+    },
+    {
+      "nama": "web-design-guidelines",
+      "judul": "Pedoman Desain Web",
+      "sumber": "github:vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "skills/web-design-guidelines/SKILL.md",
+        "skills/web-design-guidelines/references/command.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/vercel-labs/agent-skills/5a37a6329fbad3666c3207392a6a7c0110e92efb/"
+    },
+    {
+      "nama": "webapp-testing",
+      "judul": "Pengujian Web App",
+      "sumber": "github:anthropics/skills",
+      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/webapp-testing/SKILL.md"
+      ],
+      "file_lisensi": [
+        "skills/webapp-testing/LICENSE.txt"
+      ]
+    },
+    {
+      "nama": "writing-guidelines",
+      "judul": "Pedoman Menulis",
+      "sumber": "github:vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "lisensi": "NONE",
+      "boleh_komersial": "cek",
+      "tanggal_review": "2026-12-04",
+      "status": "terkunci-tautan",
+      "file": [
+        "skills/writing-guidelines/SKILL.md"
+      ],
+      "url_terkunci": "https://raw.githubusercontent.com/vercel-labs/agent-skills/5a37a6329fbad3666c3207392a6a7c0110e92efb/"
+    },
+    {
+      "nama": "writing-plans",
+      "judul": "Menulis Rencana Kerja",
+      "sumber": "github:obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "tersalin",
+      "file": [
+        "skills/writing-plans/SKILL.md"
+      ],
+      "file_lisensi": [
+        "LICENSE"
+      ]
+    }
+  ]
+}

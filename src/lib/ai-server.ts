@@ -1,10 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { FALLBACK_BETA, supportsEffort, supportsFallback } from "./ai-config";
+import { assertAiAllowed } from "./channel";
 
 /** Batas keluaran per jawaban. Endpoint terbuka, jadi dibatasi agar biaya tetap terkendali. */
 export const MAX_OUTPUT_TOKENS = 16_000;
 
-/** Parameter permintaan Claude untuk satu model. Dipakai bersama oleh /api/generate dan server MCP. */
+/** Parameter permintaan Claude untuk satu model (dipakai jalur aplikasi). */
 export function claudeParams(model: string, system: string, messages: Anthropic.MessageParam[]) {
   return {
     model,
@@ -15,6 +16,16 @@ export function claudeParams(model: string, system: string, messages: Anthropic.
     ...(supportsEffort(model) ? { output_config: { effort: "medium" as const } } : {}),
     ...(supportsFallback(model) ? { betas: [FALLBACK_BETA], fallbacks: "default" as const } : {}),
   };
+}
+
+/**
+ * SATU-SATUNYA tempat server memanggil model AI. Dijaga pengaman jalur: hanya boleh dari jalur aplikasi
+ * (sesi login). Dari jalur MCP atau tanpa konteks jalur, langsung melempar ChannelError sebelum ada request ke API.
+ */
+export function createClaudeStream(model: string, system: string, messages: Anthropic.MessageParam[], signal?: AbortSignal) {
+  assertAiAllowed();
+  const client = new Anthropic();
+  return client.beta.messages.stream(claudeParams(model, system, messages), { signal });
 }
 
 /** Ubah error Claude API menjadi status HTTP + pesan yang ramah untuk pengguna. */

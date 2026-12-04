@@ -1,5 +1,5 @@
 import { signedIn, unauthorized } from "@/lib/auth-guard";
-import { createProject, importProjects, listProjects, projectErrorResponse, projectsEnabled } from "@/lib/project-store";
+import { createProject, importProjects, listProjects, projectErrorResponse, projectsEnabled, storageQuotaBytes, storageUsed } from "@/lib/project-store";
 import type { Project } from "@/lib/projects";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -10,7 +10,8 @@ export async function GET() {
   if (!(await signedIn())) return unauthorized();
   if (!projectsEnabled()) return Response.json({ enabled: false, projects: [] }, { headers: NO_STORE });
   try {
-    return Response.json({ enabled: true, projects: await listProjects() }, { headers: NO_STORE });
+    const projects = await listProjects();
+    return Response.json({ enabled: true, projects, quota: { used: storageUsed(projects), limit: storageQuotaBytes() } }, { headers: NO_STORE });
   } catch (error) {
     return projectErrorResponse(error);
   }

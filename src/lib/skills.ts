@@ -30,7 +30,7 @@ const MOTION_SKILLS: Skill[] = MOTION_REPOS.map((r) => ({
   source: "github",
   repo: r.repo,
   summary: r.what,
-  guide: `Tarik versi terbaru dari github.com/${r.repo} saat membuat video (${r.pull}).${r.note ? ` ${r.note}` : ""}`,
+  guide: `${r.pull}${r.note ? ` ${r.note}` : ""}`,
 }));
 
 export const SKILLS: Skill[] = [

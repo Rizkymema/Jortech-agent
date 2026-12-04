@@ -91,6 +91,23 @@ async function putProject(p: Project): Promise<Project | null> {
   }
 }
 
+/**
+ * Ubah papan tugas di server (tugas bisa bertambah lewat MCP saat dashboard terbuka, jadi tidak ikut simpan proyek penuh).
+ * Mengembalikan pesan galat, atau null bila berhasil.
+ */
+export async function taskRequest(projectId: string, method: "POST" | "PATCH" | "DELETE", body?: object, taskId?: string): Promise<string | null> {
+  const url = `/api/projects/${encodeURIComponent(projectId)}/tasks${taskId ? `/${encodeURIComponent(taskId)}` : ""}`;
+  try {
+    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const data = (await res.json().catch(() => ({}))) as { project?: Project; error?: string };
+    if (!res.ok || !data.project) return data.error ?? "Gagal menyimpan tugas.";
+    emit({ ...state, projects: state.projects.map((p) => (p.id === projectId ? data.project! : p)) });
+    return null;
+  } catch {
+    return "Gagal terhubung ke server.";
+  }
+}
+
 export function useProjects() {
   const server = useSyncExternalStore(subscribe, () => state, () => SERVER_SNAPSHOT);
   const [local, setLocal] = usePersistentState<Project[]>(KEYS.projects, NO_PROJECTS);
@@ -121,7 +138,7 @@ export function useProjects() {
       const next = fn(current);
       emit({ ...state, projects: state.projects.map((p) => (p.id === id ? next : p)) });
       void putProject(next).then((saved) => {
-        if (saved) emit({ ...state, projects: state.projects.map((p) => (p.id === id ? { ...saved, ...next, results: saved.results } : p)) });
+        if (saved) emit({ ...state, projects: state.projects.map((p) => (p.id === id ? { ...saved, ...next, results: saved.results, tasks: saved.tasks } : p)) });
       });
     },
     [onServer, setLocal],
