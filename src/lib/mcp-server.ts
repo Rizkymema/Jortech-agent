@@ -19,6 +19,7 @@ import {
   createProject,
   createTasks,
   createUploadUrl,
+  describeStorageError,
   findProject,
   listProjects,
   projectsEnabled,
@@ -28,6 +29,7 @@ import {
   resultForClient,
   saveResult,
   storageQuotaBytes,
+  storageStatus,
   storageUsed,
   unpublishResult,
   updateProject,
@@ -159,6 +161,11 @@ function describeTool(t: ToolDef) {
   };
 }
 
+/** Klien MCP sering menyimpan daftar tool dari saat pertama tersambung; tool baru baru muncul setelah konektor disambung ulang. */
+const TOOL_CACHE_NOTE =
+  `Bila daftar tool di klienmu kurang dari ${MCP_TOOLS.length} (mis. jorgtech_upload_url atau jorgtech_get_skill tidak ada), klien masih memakai daftar lama: ` +
+  "minta pengguna memutus lalu menyambungkan ulang konektor Jorgtech (claude.ai/Claude Desktop: Settings → Connectors; Claude Code: /mcp → reconnect atau claude mcp remove + add).";
+
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 export function createJorgtechMcpServer(): McpServer {
@@ -175,7 +182,8 @@ export function createJorgtechMcpServer(): McpServer {
         "menghasilkan file/artifact/proyek nyata. Jalur MCP tidak pernah memanggil model AI di server dan tidak memotong kredit Jorgtech; " +
         "setiap respons diawali header channel/biaya/versi. Cek versi dan daftar tool dengan jorgtech_server_info. " +
         "Setiap hasil final disimpan ke folder proyek di dashboard Jorgtech dengan jorgtech_save_result (jorgtech_project_list untuk melihat proyek, " +
-        "jorgtech_project_create untuk membuat). Tool lain: jorgtech_list_agents, jorgtech_ask_agent, jorgtech_run_tool, jorgtech_campaign, jorgtech_storyboard.",
+        "jorgtech_project_create untuk membuat; file besar lewat jorgtech_upload_url). " +
+        `Server ini punya ${MCP_TOOLS.length} tool: ${MCP_TOOL_NAMES.join(", ")}. ${TOOL_CACHE_NOTE}`,
     },
   );
 
@@ -435,7 +443,10 @@ export function createJorgtechMcpServer(): McpServer {
   const projectError = (error: unknown) => {
     if (error instanceof ProjectError) return reply(error.message, true);
     console.error("[mcp:project]", error);
-    return reply("Gagal mengakses penyimpanan proyek Jorgtech.", true);
+    return reply(
+      `${describeStorageError(error)} Sampaikan penyebab ini ke pemilik server; sementara itu simpan hasil sebagai file di perangkat/percakapan pengguna.`,
+      true,
+    );
   };
 
   tool(
@@ -1057,6 +1068,9 @@ export function createJorgtechMcpServer(): McpServer {
             versi_server: SERVER_VERSION,
             versi_brief: BRIEF_VERSION,
             biaya_jorgtech_jalur_mcp: 0,
+            penyimpanan_proyek: await storageStatus(),
+            jumlah_tool: MCP_TOOLS.length,
+            catatan_klien: TOOL_CACHE_NOTE,
             tools: MCP_TOOLS.map((t) => ({ name: t.name, group: t.group, summary: t.summary, mengembalikan_brief: Boolean(t.brief) })),
             changelog: CHANGELOG.slice(0, 3),
           },

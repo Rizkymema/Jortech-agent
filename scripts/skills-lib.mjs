@@ -43,6 +43,7 @@ export async function loadDefinitions() {
   const jiti = createJiti(path.join(ROOT, "src/lib/x.ts"), { alias: { "@/": path.join(ROOT, "src") + "/" } });
   const { SKILLS } = await jiti.import(path.join(ROOT, "src/lib/skills.ts"));
   const { MOTION_REPOS } = await jiti.import(path.join(ROOT, "src/lib/motion-library.ts"));
+  const { UI_LIBS } = await jiti.import(path.join(ROOT, "src/lib/ui-library.ts"));
   const defs = [];
   for (const s of SKILLS) {
     if (s.source === "skills.sh" && s.path) {
@@ -61,6 +62,9 @@ export async function loadDefinitions() {
       pkg: r.pkg ?? null,
     });
   }
+  for (const l of UI_LIBS) {
+    defs.push({ nama: `gh-${l.id}`, judul: l.name, kind: "library", repo: l.repo, files: [], pkg: l.pkg ?? null });
+  }
   return defs;
 }
 
@@ -78,12 +82,15 @@ export function treeAt(repo, sha) {
 /** Deteksi lisensi dari teks LICENSE di dalam folder skill (repo tanpa lisensi tingkat atas). */
 function detectLicense(text) {
   if (/Apache License[\s\S]{0,40}Version 2\.0/i.test(text)) return "Apache-2.0";
+  if (/ISC License|Permission to use, copy, modify, and\/or distribute this software for any\s+purpose with or without fee/i.test(text)) return "ISC";
   if (/Permission is hereby granted, free of charge/i.test(text)) return "MIT";
   return null;
 }
 
-export function commercialOf(license, repo) {
+export function commercialOf(license, repo, kind) {
   if (repo === "remotion-dev/remotion") return "cek";
+  // MPL-2.0 (copyleft per file) aman untuk pustaka yang hanya dipakai sebagai dependency tanpa diubah/disalin.
+  if (kind === "library" && license === "MPL-2.0") return "ya";
   return PERMISSIVE.has(license) ? "ya" : "cek";
 }
 
@@ -124,7 +131,10 @@ async function versionOf(pkg) {
   try {
     if (pkg?.npm) {
       const res = await fetch(`https://registry.npmjs.org/${pkg.npm.replace("/", "%2F")}/latest`);
-      if (res.ok) return { npm: pkg.npm, versi: (await res.json()).version };
+      if (res.ok) {
+        const d = await res.json();
+        return { npm: pkg.npm, versi: d.version, ...(typeof d.license === "string" ? { lisensi_paket: d.license } : {}) };
+      }
     }
     if (pkg?.pip) {
       const res = await fetch(`https://pypi.org/pypi/${pkg.pip}/json`);
@@ -206,7 +216,8 @@ export async function buildEntry(def, today, pinned) {
   let license = info.license;
   if (license === "NONE" || license === "NOASSERTION") {
     const dir = wanted[0]?.path.replace(/[^/]*$/, "") ?? "";
-    const lic = tree.find((t) => /^LICENSE(\.(txt|md))?$/i.test(t.path.slice(dir.length)) && t.path.startsWith(dir) && dir);
+    // Pustaka (tanpa file disalin) boleh membaca LICENSE di akar repo.
+    const lic = tree.find((t) => /^LICENSE(\.(txt|md))?$/i.test(t.path.slice(dir.length)) && t.path.startsWith(dir) && (dir || def.kind === "library"));
     if (lic) license = detectLicense((await raw(def.repo, sha, lic.path)).toString("utf8")) ?? license;
   }
   const copy = def.kind !== "library" && PERMISSIVE.has(license);
@@ -215,7 +226,10 @@ export async function buildEntry(def, today, pinned) {
   const legal = copy
     ? tree.filter((t) => /(^|\/)(LICENSE|LICENCE|NOTICE)(\.(txt|md))?$/i.test(t.path) && dirs.has(t.path.replace(/[^/]*$/, ""))).map((t) => t.path)
     : [];
-  const pkg = def.kind === "library" ? await versionOf(def.pkg) : null;
+  const pkgInfo = def.kind === "library" ? await versionOf(def.pkg) : null;
+  // Repo tanpa LICENSE di akar (mis. monorepo): pakai lisensi yang dideklarasikan paket npm-nya.
+  if ((license === "NONE" || license === "NOASSERTION") && pkgInfo?.lisensi_paket) license = pkgInfo.lisensi_paket;
+  const pkg = pkgInfo ? { ...(pkgInfo.npm ? { npm: pkgInfo.npm } : { pip: pkgInfo.pip }), versi: pkgInfo.versi } : null;
 
   return {
     entry: {
@@ -224,7 +238,7 @@ export async function buildEntry(def, today, pinned) {
       sumber: `github:${info.fullName}`,
       commit: sha,
       lisensi: license,
-      boleh_komersial: commercialOf(license, def.repo),
+      boleh_komersial: commercialOf(license, def.repo, def.kind),
       tanggal_review: today,
       status: def.kind === "library" ? "pustaka" : copy ? "tersalin" : "terkunci-tautan",
       file: wanted.map((t) => t.path),

@@ -2,10 +2,26 @@
  * Versi server MCP dan versi brief. Naikkan SERVER_VERSION bila daftar/perilaku tool berubah,
  * dan BRIEF_VERSION bila isi brief/job desk berubah. Tambahkan catatan di CHANGELOG (terbaru di atas).
  */
-export const SERVER_VERSION = "2.7.0";
-export const BRIEF_VERSION = "2026-12-04.7";
+export const SERVER_VERSION = "2.8.0";
+export const BRIEF_VERSION = "2026-12-04.8";
 
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
+  {
+    version: "2.8.0",
+    date: "2026-12-04",
+    changes: [
+      "18 pustaka UI/UX terkunci versi untuk agen web & antarmuka (Naswa, Lingga, Pradipta, Arka, Byakta, Irawan, Dirga): shadcn/ui, Radix, Headless UI, Ariakit, Floating UI, Sonner, cmdk, dnd kit, Recharts, Motion, React Three Fiber, Storybook, Tailwind CSS, Lucide, Satori, OKLCH Picker, axe-core, Playwright.",
+      "Deteksi lisensi pustaka lebih akurat (LICENSE di akar repo, ISC, dan lisensi paket npm); MPL-2.0 aman untuk pustaka yang hanya dipakai sebagai dependency. tldraw sengaja tidak dimasukkan (lisensi produksi berbayar).",
+    ],
+  },
+  {
+    version: "2.7.1",
+    date: "2026-12-04",
+    changes: [
+      "Galat penyimpanan kini menyebut penyebab aslinya (token tidak ada/ditolak, store tidak ditemukan, store bukan Private, layanan tidak terjangkau) + cara memperbaikinya.",
+      "jorgtech_server_info melaporkan status penyimpanan proyek dan jumlah tool; instruksi server menyebut semua tool dan cara memperbarui daftar tool di klien.",
+    ],
+  },
   {
     version: "2.7.0",
     date: "2026-12-04",

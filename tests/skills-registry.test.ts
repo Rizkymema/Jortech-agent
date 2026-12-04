@@ -52,7 +52,10 @@ describe("registry skill terkunci", () => {
       } else {
         expect(existsSync(path.join("skills", e.nama)), `${e.nama} tidak boleh disalin`).toBe(false);
       }
-      if (!PERMISSIVE.includes(e.lisensi)) expect(e.boleh_komersial, e.nama).toBe("cek");
+      // MPL-2.0 boleh untuk pustaka yang hanya dipakai sebagai dependency (tidak disalin); lisensi tidak permisif lain wajib "cek".
+      const mplLibrary = e.status === "pustaka" && e.lisensi === "MPL-2.0";
+      if (mplLibrary) expect(e.boleh_komersial, e.nama).toBe("ya");
+      else if (!PERMISSIVE.includes(e.lisensi)) expect(e.boleh_komersial, e.nama).toBe("cek");
       if (e.status === "terkunci-tautan") expect(e.url_terkunci).toContain(e.commit!);
     }
   });
@@ -119,5 +122,32 @@ describe("brief merujuk jorgtech_get_skill, bukan URL GitHub", () => {
     expect(desk).toContain('jorgtech_get_skill("gh-claude-animated-shorts")');
     expect(desk).toMatch(/gh-claude-animation-skills[^\n]*Cek lisensi sebelum dipakai komersial/);
     expect(desk).toMatch(/gh-remotion\b[^\n]*Cek lisensi/);
+  });
+});
+
+describe("pustaka UI/UX untuk agen web", () => {
+  it("terkunci di registry, lisensi aman, dan dibagikan ke agen web/UI (tldraw tidak ada)", async () => {
+    const { UI_LIBS } = await import("@/lib/ui-library");
+    const { skillsForAgent } = await import("@/lib/skills");
+    for (const l of UI_LIBS) {
+      const e = registryEntry(`gh-${l.id}`);
+      expect(e, l.id).toBeDefined();
+      expect(e!.status).toBe("pustaka");
+      expect(e!.boleh_komersial, l.id).toBe("ya");
+      if (l.pkg) expect(e!.paket?.versi, l.id).toMatch(/^\d+\.\d+\.\d+/);
+    }
+    expect(registryEntry("gh-tldraw")).toBeUndefined();
+    const ids = (agent: string) => skillsForAgent(agent).map((s) => s.id);
+    expect(ids("pradipta")).toEqual(expect.arrayContaining(["gh-shadcn-ui", "gh-radix-ui", "gh-recharts", "gh-motion"]));
+    expect(ids("naswa")).toEqual(expect.arrayContaining(["gh-oklch-picker", "gh-storybook", "gh-axe-core"]));
+    expect(ids("lingga")).toEqual(expect.arrayContaining(["gh-tailwindcss", "gh-satori", "gh-lottie-web"]));
+    expect(ids("irawan")).toEqual(expect.arrayContaining(["gh-playwright", "gh-axe-core"]));
+  });
+
+  it("get_skill pustaka mengembalikan versi npm terkunci", async () => {
+    const e = registryEntry("gh-shadcn-ui")!;
+    const { text, isError } = await getSkill("gh-shadcn-ui");
+    expect(isError).toBe(false);
+    expect(text).toContain(`npm shadcn@${e.paket!.versi}`);
   });
 });

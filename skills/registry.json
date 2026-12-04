@@ -483,6 +483,36 @@
       ]
     },
     {
+      "nama": "gh-ariakit",
+      "judul": "Ariakit",
+      "sumber": "github:ariakit/ariakit",
+      "commit": "f19070b8f3c8b21e862d877e3d7bc7c6468dad3d",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@ariakit/react",
+        "versi": "0.4.44"
+      }
+    },
+    {
+      "nama": "gh-axe-core",
+      "judul": "axe-core",
+      "sumber": "github:dequelabs/axe-core",
+      "commit": "2bd3ec7644555f7c0d075e300a9f512b6bf0c104",
+      "lisensi": "MPL-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "axe-core",
+        "versi": "4.14.1"
+      }
+    },
+    {
       "nama": "gh-blender-mcp",
       "judul": "MCP for Blender",
       "sumber": "github:ahujasid/mcp-for-blender",
@@ -549,6 +579,51 @@
       "url_terkunci": "https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/86f70106c9aeae1334184467da5776c533ada3bc/"
     },
     {
+      "nama": "gh-cmdk",
+      "judul": "cmdk",
+      "sumber": "github:dip/cmdk",
+      "commit": "dd2250ed608443e8f32bafc5fa2d1d07a3746aa3",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "cmdk",
+        "versi": "1.1.1"
+      }
+    },
+    {
+      "nama": "gh-dnd-kit",
+      "judul": "dnd kit",
+      "sumber": "github:clauderic/dnd-kit",
+      "commit": "ccaf3d583903a5d0b68616310a24aec891ee0d69",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@dnd-kit/core",
+        "versi": "6.3.1"
+      }
+    },
+    {
+      "nama": "gh-floating-ui",
+      "judul": "Floating UI",
+      "sumber": "github:floating-ui/floating-ui",
+      "commit": "c3042f1f37d96dfadff1d8894daa31e120d89ed4",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@floating-ui/react",
+        "versi": "0.27.20"
+      }
+    },
+    {
       "nama": "gh-gsap",
       "judul": "GSAP",
       "sumber": "github:greensock/GSAP",
@@ -561,6 +636,21 @@
       "paket": {
         "npm": "gsap",
         "versi": "3.15.1"
+      }
+    },
+    {
+      "nama": "gh-headless-ui",
+      "judul": "Headless UI",
+      "sumber": "github:tailwindlabs/headlessui",
+      "commit": "eea57cf46fd6767ed1059012f7073b88eb159fba",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@headlessui/react",
+        "versi": "2.2.10"
       }
     },
     {
@@ -671,6 +761,21 @@
       }
     },
     {
+      "nama": "gh-lucide",
+      "judul": "Lucide",
+      "sumber": "github:lucide-icons/lucide",
+      "commit": "2f44fd7ca3943a86f73de4416ab316c8261eb232",
+      "lisensi": "ISC",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "lucide-react",
+        "versi": "1.87.0"
+      }
+    },
+    {
       "nama": "gh-manim",
       "judul": "Manim",
       "sumber": "github:ManimCommunity/manim",
@@ -719,6 +824,21 @@
       ]
     },
     {
+      "nama": "gh-motion",
+      "judul": "Motion",
+      "sumber": "github:motiondivision/motion",
+      "commit": "0b8435c46c2df9ce778405c86a4d04466a5f98e0",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "motion",
+        "versi": "14.14.0"
+      }
+    },
+    {
       "nama": "gh-motion-canvas",
       "judul": "Motion Canvas",
       "sumber": "github:motion-canvas/motion-canvas",
@@ -731,6 +851,77 @@
       "paket": {
         "npm": "@motion-canvas/core",
         "versi": "3.17.2"
+      }
+    },
+    {
+      "nama": "gh-oklch-picker",
+      "judul": "OKLCH Picker",
+      "sumber": "github:evilmartians/oklch-picker",
+      "commit": "4196cc42bc305997728fc9c3f4f22ae009726199",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": []
+    },
+    {
+      "nama": "gh-playwright",
+      "judul": "Playwright",
+      "sumber": "github:microsoft/playwright",
+      "commit": "2b9f878491699cbf85272fa8a36959174c2b4911",
+      "lisensi": "Apache-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "playwright",
+        "versi": "1.65.2"
+      }
+    },
+    {
+      "nama": "gh-radix-ui",
+      "judul": "Radix Primitives",
+      "sumber": "github:radix-ui/primitives",
+      "commit": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "radix-ui",
+        "versi": "1.8.1"
+      }
+    },
+    {
+      "nama": "gh-react-three-fiber",
+      "judul": "React Three Fiber",
+      "sumber": "github:pmndrs/react-three-fiber",
+      "commit": "d23a8b4b6415ba8df3516a37d379c076c5343e28",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "@react-three/fiber",
+        "versi": "9.8.2"
+      }
+    },
+    {
+      "nama": "gh-recharts",
+      "judul": "Recharts",
+      "sumber": "github:recharts/recharts",
+      "commit": "494dc84acd41b847c0cd534d25698d14b83444f5",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "recharts",
+        "versi": "3.11.3"
       }
     },
     {
@@ -810,6 +1001,81 @@
       "file_lisensi": [
         "LICENSE"
       ]
+    },
+    {
+      "nama": "gh-satori",
+      "judul": "Satori",
+      "sumber": "github:vercel/satori",
+      "commit": "f0e4367423827016368ae13874512bc881e67fb9",
+      "lisensi": "MPL-2.0",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "satori",
+        "versi": "0.64.3"
+      }
+    },
+    {
+      "nama": "gh-shadcn-ui",
+      "judul": "shadcn/ui",
+      "sumber": "github:shadcn-ui/ui",
+      "commit": "a3ba5d44947e53034ac124f728e20b3b5b20e53f",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "shadcn",
+        "versi": "4.24.1"
+      }
+    },
+    {
+      "nama": "gh-sonner",
+      "judul": "Sonner",
+      "sumber": "github:emilkowalski/sonner",
+      "commit": "8e4662b39255120b62138312058f5d77c0139a5e",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "sonner",
+        "versi": "2.0.8"
+      }
+    },
+    {
+      "nama": "gh-storybook",
+      "judul": "Storybook",
+      "sumber": "github:storybookjs/storybook",
+      "commit": "cd7afac0229e66f2e61d033a35226a582af264b2",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "storybook",
+        "versi": "11.0.2"
+      }
+    },
+    {
+      "nama": "gh-tailwindcss",
+      "judul": "Tailwind CSS",
+      "sumber": "github:tailwindlabs/tailwindcss",
+      "commit": "f95406ebb8d9c53d377e0ebb5467c318704c93cf",
+      "lisensi": "MIT",
+      "boleh_komersial": "ya",
+      "tanggal_review": "2026-12-04",
+      "status": "pustaka",
+      "file": [],
+      "paket": {
+        "npm": "tailwindcss",
+        "versi": "4.3.5"
+      }
     },
     {
       "nama": "gh-theatre",

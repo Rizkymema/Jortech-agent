@@ -7,6 +7,7 @@
  * `guide` disisipkan ke system prompt agen (lihat personas.ts), jadi skill benar-benar membentuk jawaban.
  */
 import { MOTION_REPOS } from "./motion-library";
+import { UI_LIBS, SHARED_LIB_IDS, uiGuide, uiSkillId } from "./ui-library";
 
 export type Skill = {
   id: string;
@@ -32,6 +33,12 @@ const MOTION_SKILLS: Skill[] = MOTION_REPOS.map((r) => ({
   summary: r.what,
   guide: `${r.pull}${r.note ? ` ${r.note}` : ""}`,
 }));
+
+/** Pustaka UI/UX (lib/ui-library) untuk agen web & antarmuka. */
+const UI_SKILLS: Skill[] = UI_LIBS.map((l) => ({ id: uiSkillId(l.id), name: l.name, source: "github", repo: l.repo, summary: l.use, guide: uiGuide(l) }));
+
+/** Paket pustaka UI per peran (id skill). */
+const UI = (...ids: string[]) => [...ids.map((i) => (i.startsWith("gh-") ? i : uiSkillId(i)))];
 
 export const SKILLS: Skill[] = [
   // ================= skills.sh: pemasaran & penjualan =================
@@ -282,12 +289,13 @@ export const SKILLS: Skill[] = [
   // Data
   jt("jt-data-dashboard", "Analisis Data & Dashboard", "Dari data mentah ke keputusan.", "Definisikan metrik dengan jelas, tampilkan tren dan perbandingan, dan tulis insight yang menyarankan tindakan."),
   ...MOTION_SKILLS,
+  ...UI_SKILLS,
 ];
 
 /** Skill untuk tiap agen (2-4 per agen). Agen yang tidak terdaftar memakai skill bawaan kategorinya. */
 export const AGENT_SKILLS: Record<string, string[]> = {
   // 12 agen inti
-  arka: ["frontend-design", "vercel-react-best-practices", "deploy-to-vercel", "prototype"],
+  arka: ["frontend-design", "vercel-react-best-practices", "deploy-to-vercel", "prototype", ...UI("shadcn-ui", "radix-ui", "tailwindcss", "lucide", "sonner", "cmdk", "dnd-kit", "recharts")],
   sekar: ["jt-cashflow-forecast", "jt-financial-statements", "jt-costing-hpp"],
   laila: ["jt-job-design", "jt-cv-screening-rubric", "jt-employee-lifecycle", "jt-labor-law"],
   rani: ["jt-market-sizing", "competitor-alternatives", "jt-persona-research", "research"],
@@ -359,7 +367,7 @@ export const AGENT_SKILLS: Record<string, string[]> = {
   // Desain
   kencana: ["high-end-visual-design", "social-content", "ai-image-generation"],
   ambar: ["high-end-visual-design", "ai-image-generation", "brandkit"],
-  naswa: ["frontend-design", "web-design-guidelines", "design-mobile-apps"],
+  naswa: ["frontend-design", "web-design-guidelines", "design-mobile-apps", ...UI("shadcn-ui", "radix-ui", "tailwindcss", "lucide", "oklch-picker", "storybook", "floating-ui", "motion", "axe-core")],
   kusuma: ["brandkit", "jt-brand-positioning", "high-end-visual-design"],
   manik: ["jt-character-sheet", "jt-ai-consistency", "ai-image-generation"],
   abimanyu: ["jt-character-sheet", "ai-image-generation", "jt-game-art-direction"],
@@ -386,12 +394,12 @@ export const AGENT_SKILLS: Record<string, string[]> = {
   sasmita: ["jt-level-design", "jt-game-design-doc", "brainstorming"],
 
   // Pengembangan
-  lingga: ["frontend-design", "page-cro", "landing-page-conversion-audit", "copywriting"],
-  byakta: ["prototype", "brainstorming", "to-prd"],
-  dirga: ["jt-architecture-review", "to-prd", "security-audit", "writing-plans"],
-  irawan: ["jt-ci-cd", "webapp-testing", "tdd", "deploy-to-vercel"],
+  lingga: ["frontend-design", "page-cro", "landing-page-conversion-audit", "copywriting", ...UI("tailwindcss", "shadcn-ui", "lucide", "motion", "satori", ...SHARED_LIB_IDS, "axe-core", "playwright")],
+  byakta: ["prototype", "brainstorming", "to-prd", ...UI("shadcn-ui", "tailwindcss", "lucide", "sonner", "recharts")],
+  dirga: ["jt-architecture-review", "to-prd", "security-audit", "writing-plans", ...UI("shadcn-ui", "tailwindcss", "playwright", "axe-core")],
+  irawan: ["jt-ci-cd", "webapp-testing", "tdd", "deploy-to-vercel", ...UI("playwright", "axe-core", "storybook")],
   nugraha: ["supabase-postgres-best-practices", "security-audit", "tdd"],
-  pradipta: ["frontend-design", "vercel-react-best-practices", "web-design-guidelines"],
+  pradipta: ["frontend-design", "vercel-react-best-practices", "web-design-guidelines", ...UI("shadcn-ui", "radix-ui", "headless-ui", "ariakit", "floating-ui", "sonner", "cmdk", "dnd-kit", "recharts", "motion", "react-three-fiber", "storybook", "tailwindcss", "lucide")],
   qori: ["jt-payment-integration", "security-audit", "supabase-postgres-best-practices"],
   gibran: ["vercel-react-native-skills", "design-mobile-apps", "jt-app-packaging"],
   bentala: ["jt-app-packaging", "jt-ci-cd"],

@@ -44,11 +44,47 @@ export class ProjectError extends Error {
 
 export { storageReady as projectsEnabled };
 
+/** Petunjuk perbaikan untuk pemilik server, dipakai di semua pesan galat penyimpanan. */
+const STORAGE_FIX =
+  "Perbaiki di Vercel → project → Storage: hubungkan store Vercel Blob bertipe Private ke project ini (env BLOB_READ_WRITE_TOKEN terisi otomatis), lalu deploy ulang.";
+
+/**
+ * Jelaskan galat penyimpanan dengan penyebab aslinya (nama galat + pesan SDK), tanpa membocorkan token.
+ * Dipakai tool MCP dan route API agar masalah produksi (store salah, token kedaluwarsa, store publik) bisa dilacak.
+ */
+export function describeStorageError(error: unknown): string {
+  if (error instanceof ProjectError) return error.message;
+  const e = error instanceof Error ? error : new Error(String(error));
+  const raw = `${e.name}: ${e.message}`.replace(/vercel_blob_rw_[A-Za-z0-9_]+/g, "vercel_blob_rw_***").slice(0, 400);
+  const text = `${e.name} ${e.message}`.toLowerCase();
+  let cause: string;
+  if (/no token found|blob_read_write_token/.test(text)) cause = "Token Vercel Blob tidak ada di server.";
+  else if (e.name === "BlobStoreNotFoundError") cause = "Store Vercel Blob tidak ditemukan (sudah dihapus, atau token menunjuk store lain).";
+  else if (e.name === "BlobStoreSuspendedError") cause = "Store Vercel Blob ditangguhkan (cek tagihan/batas paket Vercel).";
+  else if (e.name === "BlobAccessError" || /forbidden|unauthori[sz]ed|\b40[13]\b/.test(text)) cause = "Akses ke Vercel Blob ditolak: token salah, kedaluwarsa, atau bukan token read-write.";
+  else if (/private|public/.test(text) && /access|store/.test(text)) cause = "Tipe akses store tidak cocok: Jorgtech menyimpan file privat, jadi store Vercel Blob harus bertipe Private.";
+  else if (e.name === "BlobServiceNotAvailable" || e.name === "BlobRequestAbortedError" || /fetch failed|timeout|econn/.test(text)) cause = "Layanan Vercel Blob tidak terjangkau sementara; coba lagi sebentar.";
+  else cause = "Galat tak terduga dari penyimpanan.";
+  return `Gagal mengakses penyimpanan proyek. Penyebab: ${cause} (${raw}). ${STORAGE_FIX}`;
+}
+
 /** Ubah galat penyimpanan jadi respons JSON untuk route API. */
 export function projectErrorResponse(error: unknown) {
   if (error instanceof ProjectError) return Response.json({ error: error.message }, { status: error.status });
   console.error("[projects]", error);
-  return Response.json({ error: "Gagal mengakses penyimpanan proyek." }, { status: 500 });
+  return Response.json({ error: describeStorageError(error) }, { status: 500 });
+}
+
+/** Cek cepat penyimpanan (dibaca saja): untuk jorgtech_server_info dan diagnosis. */
+export async function storageStatus(): Promise<{ aktif: boolean; status: string }> {
+  if (!storageReady()) return { aktif: false, status: `Belum dihubungkan. ${STORAGE_FIX}` };
+  try {
+    const list = await listProjects();
+    return { aktif: true, status: `Aktif (${list.length} proyek).` };
+  } catch (error) {
+    console.error("[projects:status]", error);
+    return { aktif: false, status: describeStorageError(error) };
+  }
 }
 
 async function readIndex(): Promise<{ data: Index; etag: string | null }> {
